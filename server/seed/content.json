@@ -1,0 +1,812 @@
+{
+ "orbit": [
+  {
+   "id": "orbit-prague",
+   "mode": "orbit",
+   "name": "Prague, Czechia",
+   "coords": {
+    "lat": 50.0755,
+    "lng": 14.4378
+   },
+   "continent": "Europe",
+   "difficulty": 1,
+   "view": "satellite",
+   "blurb": "Vltava river bend through a Central European capital."
+  },
+  {
+   "id": "orbit-giza",
+   "mode": "orbit",
+   "name": "Giza Plateau, Egypt",
+   "coords": {
+    "lat": 29.9792,
+    "lng": 31.1342
+   },
+   "continent": "Africa",
+   "difficulty": 2,
+   "view": "satellite",
+   "blurb": "Desert edge west of a great river delta."
+  },
+  {
+   "id": "orbit-tokyo",
+   "mode": "orbit",
+   "name": "Tokyo, Japan",
+   "coords": {
+    "lat": 35.6762,
+    "lng": 139.6503
+   },
+   "continent": "Asia",
+   "difficulty": 1,
+   "view": "night",
+   "blurb": "Dense coastal megacity lights."
+  },
+  {
+   "id": "orbit-nyc",
+   "mode": "orbit",
+   "name": "New York City, USA",
+   "coords": {
+    "lat": 40.7128,
+    "lng": -74.006
+   },
+   "continent": "North America",
+   "difficulty": 1,
+   "view": "night",
+   "blurb": "Harbour grid on the Atlantic seaboard."
+  },
+  {
+   "id": "orbit-sydney",
+   "mode": "orbit",
+   "name": "Sydney, Australia",
+   "coords": {
+    "lat": -33.8688,
+    "lng": 151.2093
+   },
+   "continent": "Oceania",
+   "difficulty": 2,
+   "view": "satellite",
+   "blurb": "Harbour city in the southern hemisphere."
+  },
+  {
+   "id": "orbit-rio",
+   "mode": "orbit",
+   "name": "Rio de Janeiro, Brazil",
+   "coords": {
+    "lat": -22.9068,
+    "lng": -43.1729
+   },
+   "continent": "South America",
+   "difficulty": 2,
+   "view": "satellite",
+   "blurb": "Granite peaks meeting the Atlantic."
+  },
+  {
+   "id": "orbit-banff",
+   "mode": "orbit",
+   "name": "Banff, Canada",
+   "coords": {
+    "lat": 51.1784,
+    "lng": -115.5708
+   },
+   "continent": "North America",
+   "difficulty": 3,
+   "view": "satellite",
+   "blurb": "Mountain town in a river valley."
+  },
+  {
+   "id": "orbit-marrakech",
+   "mode": "orbit",
+   "name": "Marrakech, Morocco",
+   "coords": {
+    "lat": 31.6295,
+    "lng": -7.9811
+   },
+   "continent": "Africa",
+   "difficulty": 3,
+   "view": "satellite",
+   "blurb": "Reddish sprawl at the foot of high mountains."
+  },
+  {
+   "id": "orbit-reykjavik",
+   "mode": "orbit",
+   "name": "Reykjavik, Iceland",
+   "coords": {
+    "lat": 64.1466,
+    "lng": -21.9426
+   },
+   "continent": "Europe",
+   "difficulty": 2,
+   "view": "satellite",
+   "blurb": "Northern harbour city, geothermal sprawl."
+  },
+  {
+   "id": "orbit-anchorage",
+   "mode": "orbit",
+   "name": "Anchorage, USA",
+   "coords": {
+    "lat": 61.2181,
+    "lng": -149.9003
+   },
+   "continent": "North America",
+   "difficulty": 3,
+   "view": "street",
+   "blurb": "Subarctic port at the head of a glacial inlet."
+  },
+  {
+   "id": "orbit-dubai",
+   "mode": "orbit",
+   "name": "Dubai, UAE",
+   "coords": {
+    "lat": 25.2048,
+    "lng": 55.2708
+   },
+   "continent": "Asia",
+   "difficulty": 1,
+   "view": "satellite",
+   "blurb": "Palm-shaped islands off a desert coast."
+  },
+  {
+   "id": "orbit-athens",
+   "mode": "orbit",
+   "name": "Athens, Greece",
+   "coords": {
+    "lat": 37.9838,
+    "lng": 23.7275
+   },
+   "continent": "Europe",
+   "difficulty": 2,
+   "view": "street",
+   "blurb": "Ancient capital spreading from a rocky hill."
+  }
+ ],
+ "origin": [
+  {
+   "id": "origin-parmesan",
+   "mode": "origin",
+   "subject": "Parmesan cheese",
+   "question": "Where does Parmesan cheese originate?",
+   "kind": "Historical production",
+   "exact": [
+    "IT"
+   ],
+   "region": "Northern Italy",
+   "regions": [
+    "Southern Europe"
+   ],
+   "continent": "Europe",
+   "continents": [
+    "Europe"
+   ],
+   "explanation": "Parmigiano-Reggiano was first produced in the Parma-Reggio area of northern Italy in the Middle Ages."
+  },
+  {
+   "id": "origin-coffee",
+   "mode": "origin",
+   "subject": "Coffee (arabica)",
+   "question": "Where was coffee first domesticated?",
+   "kind": "Domestication",
+   "exact": [
+    "ET"
+   ],
+   "region": "East Africa",
+   "regions": [
+    "East Africa"
+   ],
+   "continent": "Africa",
+   "continents": [
+    "Africa"
+   ],
+   "explanation": "Coffea arabica was domesticated in the Ethiopian highlands; drinking culture later spread via Yemen."
+  },
+  {
+   "id": "origin-sushi",
+   "mode": "origin",
+   "subject": "Sushi",
+   "question": "Where did sushi as a dish develop?",
+   "kind": "Historical invention",
+   "exact": [
+    "JP"
+   ],
+   "region": "East Asia",
+   "regions": [
+    "East Asia"
+   ],
+   "continent": "Asia",
+   "continents": [
+    "Asia"
+   ],
+   "explanation": "Modern sushi developed in Japan; earlier preserved-fish preparations existed elsewhere in Asia."
+  },
+  {
+   "id": "origin-vanilla",
+   "mode": "origin",
+   "subject": "Vanilla",
+   "question": "Where does vanilla naturally originate?",
+   "kind": "Natural distribution",
+   "exact": [
+    "MX"
+   ],
+   "region": "Mesoamerica",
+   "regions": [
+    "North America"
+   ],
+   "continent": "North America",
+   "continents": [
+    "North America",
+    "South America"
+   ],
+   "explanation": "Vanilla planifolia is native to Mexico and Central America, cultivated by the Totonac people."
+  },
+  {
+   "id": "origin-paper",
+   "mode": "origin",
+   "subject": "Paper",
+   "question": "Where was paper invented?",
+   "kind": "Historical invention",
+   "exact": [
+    "CN"
+   ],
+   "region": "East Asia",
+   "regions": [
+    "East Asia"
+   ],
+   "continent": "Asia",
+   "continents": [
+    "Asia"
+   ],
+   "explanation": "Papermaking is credited to Cai Lun, China, around 105 CE, from earlier fibre sheets."
+  },
+  {
+   "id": "origin-tulip",
+   "mode": "origin",
+   "subject": "Cultivated tulips",
+   "question": "Where were modern cultivated tulips first bred?",
+   "kind": "Historical production",
+   "exact": [
+    "NL"
+   ],
+   "region": "Western Europe",
+   "regions": [
+    "Western Europe"
+   ],
+   "continent": "Europe",
+   "continents": [
+    "Europe"
+   ],
+   "explanation": "Wild tulips come from Central Asia; Dutch growers bred the famous garden varieties from the 1590s."
+  },
+  {
+   "id": "origin-chilli",
+   "mode": "origin",
+   "subject": "Chillies",
+   "question": "Where were chillies first domesticated?",
+   "kind": "Domestication",
+   "exact": [
+    "MX",
+    "BR"
+   ],
+   "region": "Americas",
+   "regions": [
+    "North America",
+    "South America"
+   ],
+   "continent": "Americas",
+   "continents": [
+    "North America",
+    "South America"
+   ],
+   "explanation": "Capsicum chillies were domesticated in the Americas - multiple species in Mexico and South America."
+  },
+  {
+   "id": "origin-waffle",
+   "mode": "origin",
+   "subject": "Waffles",
+   "question": "Where do waffles originate?",
+   "kind": "Historical invention",
+   "exact": [
+    "NL",
+    "DE"
+   ],
+   "region": "Low Countries / Germany",
+   "regions": [
+    "Western Europe"
+   ],
+   "continent": "Europe",
+   "continents": [
+    "Europe"
+   ],
+   "explanation": "Wafer irons appear in the Low Countries and Germany in the Middle Ages - a genuinely shared origin."
+  }
+ ],
+ "scale": [
+  {
+   "id": "scale-japan-pop",
+   "mode": "scale",
+   "question": "What is the population of Japan?",
+   "unit": "people",
+   "category": "Population",
+   "answer": 124516650,
+   "year": 2024,
+   "source": "World Bank"
+  },
+  {
+   "id": "scale-iceland-life",
+   "mode": "scale",
+   "question": "Average life expectancy in Iceland at birth",
+   "unit": "years",
+   "category": "Population",
+   "answer": 82.7,
+   "year": 2023,
+   "source": "World Bank"
+  },
+  {
+   "id": "scale-nile",
+   "mode": "scale",
+   "question": "Length of the Nile river",
+   "unit": "km",
+   "category": "Nature",
+   "answer": 6650,
+   "year": 2020,
+   "source": "Encyclopaedia Britannica"
+  },
+  {
+   "id": "scale-prague",
+   "mode": "scale",
+   "question": "Population of Prague (city proper)",
+   "unit": "people",
+   "category": "Population",
+   "answer": 1384732,
+   "year": 2024,
+   "source": "Czech Statistical Office"
+  },
+  {
+   "id": "scale-finland-coffee",
+   "mode": "scale",
+   "question": "Coffee consumption per person in Finland",
+   "unit": "kg / year",
+   "category": "Everyday life",
+   "answer": 12,
+   "year": 2023,
+   "source": "ICO / national statistics"
+  },
+  {
+   "id": "scale-kr-speed",
+   "mode": "scale",
+   "question": "Median fixed broadband speed in South Korea",
+   "unit": "Mbit/s",
+   "category": "Technology",
+   "answer": 150,
+   "year": 2024,
+   "source": "Ookla Speedtest Global Index"
+  },
+  {
+   "id": "scale-everest",
+   "mode": "scale",
+   "question": "Height of Mount Everest above sea level",
+   "unit": "metres",
+   "category": "Nature",
+   "answer": 8849,
+   "year": 2020,
+   "source": "Nepal/China joint survey"
+  },
+  {
+   "id": "scale-germany-gdp",
+   "mode": "scale",
+   "question": "GDP of Germany (nominal)",
+   "unit": "USD billion",
+   "category": "Economy",
+   "answer": 4350,
+   "year": 2023,
+   "source": "World Bank"
+  }
+ ],
+ "majority": [
+  {
+   "id": "maj-pizza",
+   "mode": "majority",
+   "prompt": "Name a country people associate with pizza.",
+   "variant": "majority",
+   "answers": [
+    {
+     "canonical": "Italy",
+     "aliases": [
+      "italy",
+      "italia"
+     ],
+     "share": 0.58
+    },
+    {
+     "canonical": "USA",
+     "aliases": [
+      "usa",
+      "america",
+      "united states"
+     ],
+     "share": 0.18
+    },
+    {
+     "canonical": "Japan",
+     "aliases": [
+      "japan"
+     ],
+     "share": 0.03
+    },
+    {
+     "canonical": "Mexico",
+     "aliases": [
+      "mexico"
+     ],
+     "share": 0.02
+    }
+   ]
+  },
+  {
+   "id": "maj-sausage-rarity",
+   "mode": "majority",
+   "prompt": "Name a country famous for sausages.",
+   "variant": "rarity",
+   "answers": [
+    {
+     "canonical": "Germany",
+     "aliases": [
+      "germany",
+      "deutschland"
+     ],
+     "share": 0.44
+    },
+    {
+     "canonical": "Poland",
+     "aliases": [
+      "poland",
+      "polska"
+     ],
+     "share": 0.07
+    },
+    {
+     "canonical": "Czechia",
+     "aliases": [
+      "czechia",
+      "czech republic",
+      "cCzech"
+     ],
+     "share": 0.04
+    },
+    {
+     "canonical": "Austria",
+     "aliases": [
+      "austria"
+     ],
+     "share": 0.03
+    }
+   ]
+  },
+  {
+   "id": "maj-capital",
+   "mode": "majority",
+   "prompt": "Name a European capital.",
+   "variant": "majority",
+   "answers": [
+    {
+     "canonical": "Paris",
+     "aliases": [
+      "paris"
+     ],
+     "share": 0.31
+    },
+    {
+     "canonical": "London",
+     "aliases": [
+      "london"
+     ],
+     "share": 0.24
+    },
+    {
+     "canonical": "Berlin",
+     "aliases": [
+      "berlin"
+     ],
+     "share": 0.09
+    },
+    {
+     "canonical": "Prague",
+     "aliases": [
+      "prague",
+      "praha"
+     ],
+     "share": 0.06
+    },
+    {
+     "canonical": "Rome",
+     "aliases": [
+      "rome",
+      "roma"
+     ],
+     "share": 0.06
+    }
+   ]
+  },
+  {
+   "id": "maj-dangerous",
+   "mode": "majority",
+   "prompt": "Name an animal people consider dangerous.",
+   "variant": "majority",
+   "answers": [
+    {
+     "canonical": "Lion",
+     "aliases": [
+      "lion"
+     ],
+     "share": 0.22
+    },
+    {
+     "canonical": "Shark",
+     "aliases": [
+      "shark"
+     ],
+     "share": 0.18
+    },
+    {
+     "canonical": "Snake",
+     "aliases": [
+      "snake"
+     ],
+     "share": 0.12
+    },
+    {
+     "canonical": "Crocodile",
+     "aliases": [
+      "crocodile",
+      "alligator"
+     ],
+     "share": 0.09
+    },
+    {
+     "canonical": "Hippo",
+     "aliases": [
+      "hippopotamus",
+      "hippo"
+     ],
+     "share": 0.03
+    }
+   ]
+  },
+  {
+   "id": "maj-language",
+   "mode": "majority",
+   "prompt": "Name a programming language.",
+   "variant": "majority",
+   "answers": [
+    {
+     "canonical": "Python",
+     "aliases": [
+      "python"
+     ],
+     "share": 0.34
+    },
+    {
+     "canonical": "JavaScript",
+     "aliases": [
+      "javascript",
+      "js"
+     ],
+     "share": 0.22
+    },
+    {
+     "canonical": "Java",
+     "aliases": [
+      "java"
+     ],
+     "share": 0.11
+    },
+    {
+     "canonical": "C++",
+     "aliases": [
+      "c++",
+      "cpp"
+     ],
+     "share": 0.05
+    }
+   ]
+  },
+  {
+   "id": "maj-softdrink",
+   "mode": "majority",
+   "prompt": "Name a popular soft drink.",
+   "variant": "majority",
+   "answers": [
+    {
+     "canonical": "Coca-Cola",
+     "aliases": [
+      "coca cola",
+      "coke"
+     ],
+     "share": 0.4
+    },
+    {
+     "canonical": "Pepsi",
+     "aliases": [
+      "pepsi"
+     ],
+     "share": 0.16
+    },
+    {
+     "canonical": "Fanta",
+     "aliases": [
+      "fanta"
+     ],
+     "share": 0.08
+    },
+    {
+     "canonical": "Sprite",
+     "aliases": [
+      "sprite"
+     ],
+     "share": 0.07
+    }
+   ]
+  },
+  {
+   "id": "maj-holiday-rarity",
+   "mode": "majority",
+   "prompt": "Name a popular holiday destination country.",
+   "variant": "rarity",
+   "answers": [
+    {
+     "canonical": "Spain",
+     "aliases": [
+      "spain"
+     ],
+     "share": 0.19
+    },
+    {
+     "canonical": "Italy",
+     "aliases": [
+      "italy"
+     ],
+     "share": 0.15
+    },
+    {
+     "canonical": "France",
+     "aliases": [
+      "france"
+     ],
+     "share": 0.13
+    },
+    {
+     "canonical": "Japan",
+     "aliases": [
+      "japan"
+     ],
+     "share": 0.05
+    },
+    {
+     "canonical": "Portugal",
+     "aliases": [
+      "portugal"
+     ],
+     "share": 0.05
+    }
+   ]
+  }
+ ],
+ "countries": [
+  {
+   "code": "IT",
+   "name": "Italy",
+   "region": "Southern Europe",
+   "continent": "Europe"
+  },
+  {
+   "code": "FR",
+   "name": "France",
+   "region": "Western Europe",
+   "continent": "Europe"
+  },
+  {
+   "code": "DE",
+   "name": "Germany",
+   "region": "Western Europe",
+   "continent": "Europe"
+  },
+  {
+   "code": "JP",
+   "name": "Japan",
+   "region": "East Asia",
+   "continent": "Asia"
+  },
+  {
+   "code": "CN",
+   "name": "China",
+   "region": "East Asia",
+   "continent": "Asia"
+  },
+  {
+   "code": "IN",
+   "name": "India",
+   "region": "South Asia",
+   "continent": "Asia"
+  },
+  {
+   "code": "ET",
+   "name": "Ethiopia",
+   "region": "East Africa",
+   "continent": "Africa"
+  },
+  {
+   "code": "MX",
+   "name": "Mexico",
+   "region": "North America",
+   "continent": "North America"
+  },
+  {
+   "code": "BR",
+   "name": "Brazil",
+   "region": "South America",
+   "continent": "South America"
+  },
+  {
+   "code": "US",
+   "name": "United States",
+   "region": "North America",
+   "continent": "North America"
+  },
+  {
+   "code": "GB",
+   "name": "United Kingdom",
+   "region": "Northern Europe",
+   "continent": "Europe"
+  },
+  {
+   "code": "NL",
+   "name": "Netherlands",
+   "region": "Western Europe",
+   "continent": "Europe"
+  },
+  {
+   "code": "CH",
+   "name": "Switzerland",
+   "region": "Western Europe",
+   "continent": "Europe"
+  },
+  {
+   "code": "ES",
+   "name": "Spain",
+   "region": "Southern Europe",
+   "continent": "Europe"
+  },
+  {
+   "code": "TR",
+   "name": "Turkey",
+   "region": "Western Asia",
+   "continent": "Asia"
+  },
+  {
+   "code": "EG",
+   "name": "Egypt",
+   "region": "North Africa",
+   "continent": "Africa"
+  },
+  {
+   "code": "AU",
+   "name": "Australia",
+   "region": "Oceania",
+   "continent": "Oceania"
+  },
+  {
+   "code": "CA",
+   "name": "Canada",
+   "region": "North America",
+   "continent": "North America"
+  },
+  {
+   "code": "FI",
+   "name": "Finland",
+   "region": "Northern Europe",
+   "continent": "Europe"
+  },
+  {
+   "code": "KR",
+   "name": "South Korea",
+   "region": "East Asia",
+   "continent": "Asia"
+  }
+ ]
+}

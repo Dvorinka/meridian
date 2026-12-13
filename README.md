@@ -16,7 +16,14 @@ pnpm build
 - Guest profile (XP, streak, today's scores) persists in localStorage - explicitly guest-local until the Go/PostgreSQL backend (Phase 1) ships accounts.
 - Design docs: `docs/ARCHITECTURE.md`, `docs/SCORING.md`, `docs/schema.sql`, roadmap phases 1-6 from the spec.
 
+## Backend (Go API)
+```
+docker compose up -d --build   # Postgres :5434, Dragonfly :6380, API :8081
+curl localhost:8081/api/health
+```
+Gin + pgx server in `server/`: migrations + seed on boot, server-authoritative scored sessions, published daily sets (identical picker to the TS prototype), guest-token and email/password auth, profile/leaderboard endpoints, admin challenge CRUD + daily publish (`X-Admin-Token`, dev token `dev-admin-token`), multiplayer rooms over WebSocket. Frontend still runs standalone (local scoring) until the API-integration slice lands - see `docs/HANDOFF.md` for state and remaining work.
+
 ## Not yet built (roadmap, not mocked)
-Go backend + PostgreSQL, accounts, server-published daily sets, multiplayer rooms/WebSockets, leaderboards, admin dashboard. Cards for these say so on the homepage rather than presenting dead buttons.
+Frontend<->API integration, multiplayer/admin/accounts UIs, larger content sets. Cards on the homepage say so rather than presenting dead buttons. Continuation state lives in `docs/HANDOFF.md`.
 
 Imagery attribution: Esri World Imagery, NASA GIBS VIIRS City Lights 2012, © OpenStreetMap contributors. Re-evaluate licensing before production launch.
