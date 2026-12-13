@@ -1,12 +1,14 @@
 import { Suspense, lazy, useEffect, useMemo, useState } from "react";
 import { MAJORITY, ORBIT, ORIGIN, SCALE } from "./content";
 import { pickDaily, utcToday } from "./engine/scoring";
-import type { ModeId } from "./engine/types";
+import type { Challenge, ModeId } from "./engine/types";
 import { DAILY_ROUNDS } from "./engine/types";
+import { apiEnabled, createSession, fetchLeaderboard, fetchProfile, finishSession, payloadToChallenge, submitAnswer } from "./api";
+import type { ApiProfile, LeaderboardEntry } from "./api";
 const Orbit = lazy(() => import("./games/Orbit"));
 import { MajorityGame, OriginGame, ScaleGame } from "./games/SimpleModes";
 
-type Screen = { name: "home" } | { name: "play"; mode: ModeId; daily: boolean } | { name: "result"; mode: ModeId; daily: boolean; total: number; rounds: { label: string; score: number }[] };
+type Screen = { name: "home" } | { name: "play"; mode: ModeId; daily: boolean; sessionId?: string; remote?: Challenge[] } | { name: "result"; mode: ModeId; daily: boolean; total: number; rounds: { label: string; score: number }[] };
 interface Profile { xp: number; streak: number; lastDay: string; dailyDone: Record<string, number>; best: Record<string, number> }
 const KEY = "meridian-profile-v1";
 const load = (): Profile => { try { return JSON.parse(localStorage.getItem(KEY) ?? "") as Profile; } catch { return { xp: 0, streak: 0, lastDay: "", dailyDone: {}, best: {} }; } };
@@ -25,8 +27,35 @@ export default function App() {
   useEffect(() => { document.documentElement.classList.toggle("dark", dark); localStorage.setItem("meridian-theme", dark ? "dark" : "light"); }, [dark]);
   const today = utcToday();
   const save = (p: Profile) => { setProfile(p); localStorage.setItem(KEY, JSON.stringify(p)); };
+  const [apiProfile, setApiProfile] = useState<ApiProfile | null>(null);
+  const [leaderboard, setLeaderboard] = useState<LeaderboardEntry[] | null>(null);
+  const [starting, setStarting] = useState<string | null>(null);
 
-  const finish = (mode: ModeId, daily: boolean, total: number, rounds: { label: string; score: number }[]) => {
+  const refreshApi = () => {
+    if (!apiEnabled) return;
+    fetchProfile().then(setApiProfile).catch(() => setApiProfile(null));
+    fetchLeaderboard().then(setLeaderboard).catch(() => setLeaderboard(null));
+  };
+  useEffect(refreshApi, []);
+
+  const startPlay = async (mode: ModeId, daily: boolean) => {
+    if (apiEnabled) {
+      setStarting(`${mode}:${daily ? "daily" : "practice"}`);
+      try {
+        const s = await createSession(mode, daily ? "daily" : "practice", daily ? today : undefined);
+        setStarting(null);
+        setScreen({ name: "play", mode, daily, sessionId: s.session_id, remote: s.challenges.map((ch) => payloadToChallenge(mode, ch.payload)) });
+        return;
+      } catch { setStarting(null); /* ponytail: API down or 409 daily-done -> local fallback below */ }
+    }
+    setScreen({ name: "play", mode, daily });
+  };
+
+  const finish = async (mode: ModeId, daily: boolean, localTotal: number, rounds: { label: string; score: number }[], sessionId?: string) => {
+    let total = localTotal;
+    if (sessionId) {
+      try { total = (await finishSession(sessionId)).total; refreshApi(); } catch { /* keep local total */ }
+    }
     const p = { ...profile, xp: profile.xp + Math.round(total / 10), dailyDone: { ...profile.dailyDone }, best: { ...profile.best } };
     if ((p.best[mode] ?? 0) < total) p.best[mode] = total;
     if (daily) {
@@ -49,12 +78,15 @@ export default function App() {
     majority: [...MAJORITY].sort(() => Math.random() - 0.5).slice(0, 7),
   }), [screen]);
 
-  const gameEl = (mode: ModeId, daily: boolean, onDone: (t: number, r: { label: string; score: number }[]) => void) => {
-    const done: (t: number, r: { label: string; score: number }[]) => void = (t, r) => onDone(t, r);
-    if (mode === "orbit") return <Suspense key={daily ? "d" : "p"} fallback={<p className="p-8">Loading maps…</p>}><Orbit challenges={daily ? dailySets.orbit : practiseSets.orbit} daily={daily} onFinish={done} /></Suspense>;
-    if (mode === "scale") return <ScaleGame key="s" items={daily ? dailySets.scale : practiseSets.scale} daily={daily} onFinish={done} />;
-    if (mode === "origin") return <OriginGame key="o" items={daily ? dailySets.origin : practiseSets.origin} daily={daily} onFinish={done} />;
-    return <MajorityGame key="m" items={daily ? dailySets.majority : practiseSets.majority} daily={daily} onFinish={done} />;
+  const gameEl = (screen: Extract<Screen, { name: "play" }>) => {
+    const { mode, daily, sessionId, remote } = screen;
+    const done = (t: number, r: { label: string; score: number }[]) => void finish(mode, daily, t, r, sessionId);
+    const scorer = sessionId ? async (a: Parameters<typeof submitAnswer>[1]) => submitAnswer(sessionId, a) : undefined;
+    const pick = <T,>(local: T[]): T[] => (remote as T[] | undefined) ?? local;
+    if (mode === "orbit") return <Suspense key={daily ? "d" : "p"} fallback={<p className="p-8">Loading maps…</p>}><Orbit challenges={pick(daily ? dailySets.orbit : practiseSets.orbit)} daily={daily} onFinish={done} scorer={scorer} /></Suspense>;
+    if (mode === "scale") return <ScaleGame key="s" items={pick(daily ? dailySets.scale : practiseSets.scale)} daily={daily} onFinish={done} scorer={scorer} />;
+    if (mode === "origin") return <OriginGame key="o" items={pick(daily ? dailySets.origin : practiseSets.origin)} daily={daily} onFinish={done} scorer={scorer} />;
+    return <MajorityGame key="m" items={pick(daily ? dailySets.majority : practiseSets.majority)} daily={daily} onFinish={done} scorer={scorer} />;
   };
 
   const dailyTotal = (["orbit", "origin", "scale", "majority"] as ModeId[]).reduce((s, m) => s + (profile.dailyDone[`${m}:${today}`] ?? 0), 0);
@@ -86,8 +118,8 @@ export default function App() {
 
           <div className="mt-8 grid gap-3 sm:grid-cols-3">
             <div className="card p-5"><p className="text-xs tracking-[0.2em] text-[var(--muted)]">TODAY</p><p className="mt-1 text-3xl font-bold">{dailyTotal.toLocaleString()} <span className="text-base font-medium text-[var(--muted)]">/ 22,000</span></p><p className="text-sm text-[var(--muted)]">{dailyDoneCount} of 4 daily sets complete</p></div>
-            <div className="card p-5"><p className="text-xs tracking-[0.2em] text-[var(--muted)]">STREAK</p><p className="mt-1 text-3xl font-bold">{profile.streak} day{profile.streak === 1 ? "" : "s"}</p><p className="text-sm text-[var(--muted)]">Finish any daily set to keep it alive</p></div>
-            <div className="card p-5"><p className="text-xs tracking-[0.2em] text-[var(--muted)]">LEVEL PROGRESS (GUEST)</p><p className="mt-1 text-3xl font-bold">{profile.xp} XP</p><p className="text-sm text-[var(--muted)]">Synced across devices once accounts ship (Phase 1 backend)</p></div>
+            <div className="card p-5"><p className="text-xs tracking-[0.2em] text-[var(--muted)]">STREAK</p><p className="mt-1 text-3xl font-bold">{apiProfile?.streak ?? profile.streak} day{(apiProfile?.streak ?? profile.streak) === 1 ? "" : "s"}</p><p className="text-sm text-[var(--muted)]">Finish any daily set to keep it alive</p></div>
+            <div className="card p-5"><p className="text-xs tracking-[0.2em] text-[var(--muted)]">{apiProfile ? "LEVEL PROGRESS (SERVER GUEST)" : "LEVEL PROGRESS (LOCAL GUEST)"}</p><p className="mt-1 text-3xl font-bold">{apiProfile?.xp ?? profile.xp} XP</p><p className="text-sm text-[var(--muted)]">{apiProfile ? `Best this week saved server-side${apiProfile.best.orbit ? ` · Orbit ${apiProfile.best.orbit.toLocaleString()}` : ""}` : "Set VITE_API_URL to sync profile to the server"}</p></div>
           </div>
 
           <div className="mt-10 grid gap-4 sm:grid-cols-2">
@@ -101,23 +133,26 @@ export default function App() {
                   <p className="mt-1 min-h-12 text-[var(--muted)]">{c.blurb}</p>
                   <p className="text-xs text-[var(--muted)]">{c.detail} - {DAILY_ROUNDS[c.mode]} rounds daily</p>
                   <div className="mt-5 flex flex-wrap gap-2">
-                    <button className="btn-primary" disabled={doneToday !== undefined} onClick={() => setScreen({ name: "play", mode: c.mode, daily: true })} data-testid={`play-${c.mode}-daily`}>
-                      {doneToday !== undefined ? "Daily complete" : `Play today's ${c.title}`}</button>
-                    <button className="btn-ghost" onClick={() => setScreen({ name: "play", mode: c.mode, daily: false })} data-testid={`play-${c.mode}-practice`}>Practice</button>
+                    <button className="btn-primary" disabled={doneToday !== undefined || starting !== null} onClick={() => void startPlay(c.mode, true)} data-testid={`play-${c.mode}-daily`}>
+                      {doneToday !== undefined ? "Daily complete" : starting === `${c.mode}:daily` ? "Starting…" : `Play today's ${c.title}`}</button>
+                    <button className="btn-ghost" disabled={starting !== null} onClick={() => void startPlay(c.mode, false)} data-testid={`play-${c.mode}-practice`}>{starting === `${c.mode}:practice` ? "Starting…" : "Practice"}</button>
                   </div>
                 </article>
               );
             })}
           </div>
 
-          <section className="card mt-8 p-6">
-            <h2 className="text-lg font-semibold">Multiplayer rooms and leaderboards</h2>
-            <p className="mt-1 max-w-2xl text-sm text-[var(--muted)]">Phase 4 in the roadmap: private rooms with codes, live WebSocket rounds and daily leaderboards. The scoring and daily-set engine in this build is the same one those rooms will run server-side - see <code>docs/ARCHITECTURE.md</code>.</p>
+          <section className="card mt-8 p-6" data-testid="leaderboard">
+            <h2 className="text-lg font-semibold">Today&apos;s leaderboard</h2>
+            {leaderboard ? (
+              leaderboard.length ? <ol className="mt-3 divide-y divide-[var(--line)] text-sm">{leaderboard.slice(0, 5).map((e) => <li key={e.rank} className="flex justify-between py-2"><span className="text-[var(--muted)]">#{e.rank} {e.name}</span><strong>{e.score.toLocaleString()}</strong></li>)}</ol>
+                : <p className="mt-1 text-sm text-[var(--muted)]">No finished daily sessions yet today.</p>
+            ) : <p className="mt-1 max-w-2xl text-sm text-[var(--muted)]">{apiEnabled ? "Leaderboard unavailable right now - local play still works." : "Set VITE_API_URL (see .env.example) for server-scored play and live leaderboards. Multiplayer rooms arrive in the next slice."}</p>}
           </section>
         </main>
       )}
 
-      {screen.name === "play" && gameEl(screen.mode, screen.daily, (t, r) => finish(screen.mode, screen.daily, t, r))}
+      {screen.name === "play" && gameEl(screen)}
 
       {screen.name === "result" && (
         <main className="mx-auto w-full max-w-2xl px-4 pb-16 pt-10 sm:px-6" data-testid="result-screen">
@@ -128,7 +163,7 @@ export default function App() {
           </ul>
           <div className="mt-8 flex flex-wrap gap-2">
             <button className="btn-primary" onClick={() => setScreen({ name: "home" })}>Back home</button>
-            <button className="btn-ghost" onClick={() => setScreen({ name: "play", mode: screen.mode, daily: false })}>Practice again</button>
+            <button className="btn-ghost" disabled={starting !== null} onClick={() => void startPlay(screen.mode, false)}>Practice again</button>
             <button className="btn-ghost" onClick={() => { const txt = `Meridian ${screen.mode} ${today}: ${screen.total}/${DAILY_ROUNDS[screen.mode] * 1000}`; navigator.clipboard?.writeText(txt).catch(() => undefined); }}>Copy result</button>
           </div>
         </main>

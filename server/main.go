@@ -62,7 +62,8 @@ func main() {
 	autoPublish()
 
 	r := gin.Default()
-	r.Use(cors.New(cors.Config{AllowAllOrigins: true, AllowMethods: []string{"GET", "POST", "PATCH", "OPTIONS"}, AllowHeaders: []string{"Origin", "Content-Type", "X-Guest-Token", "X-Admin-Token"}, ExposeHeaders: []string{"X-Guest-Token"}}))
+	// Reflect any origin + credentials: "*" is rejected by browsers for credentialed requests (cookie auth).
+	r.Use(cors.New(cors.Config{AllowOriginFunc: func(string) bool { return true }, AllowCredentials: true, AllowMethods: []string{"GET", "POST", "PATCH", "OPTIONS"}, AllowHeaders: []string{"Origin", "Content-Type", "X-Guest-Token", "X-Admin-Token"}, ExposeHeaders: []string{"X-Guest-Token"}}))
 	r.GET("/api/health", func(c *gin.Context) { c.JSON(200, gin.H{"ok": true, "scoring_version": "v1"}) })
 	r.GET("/api/countries", func(c *gin.Context) {
 		out := []CountryRef{}
@@ -263,6 +264,22 @@ func dailyHandler(c *gin.Context) {
 	c.JSON(200, gin.H{"game": game, "date": date, "challenges": out})
 }
 func publicChallenge(ch Challenge) Challenge {
+	// Orbit needs a clue-map centre to render imagery; coords are that centre.
+	// ponytail: exact coords in payload (readable by cheaters), upgrade to server-rendered clue images.
+	if ch.GameID == "orbit" {
+		var key struct {
+			Coords LatLng `json:"coords"`
+		}
+		if json.Unmarshal(ch.AnswerKey, &key) == nil {
+			var pay map[string]any
+			if json.Unmarshal(ch.Payload, &pay) == nil {
+				pay["coords"] = key.Coords
+				if b, err := json.Marshal(pay); err == nil {
+					return Challenge{ID: ch.ID, GameID: ch.GameID, Payload: b}
+				}
+			}
+		}
+	}
 	return Challenge{ID: ch.ID, GameID: ch.GameID, Payload: ch.Payload}
 }
 

@@ -1,33 +1,56 @@
 import { useMemo, useState } from "react";
 import MapView, { VIEW_LABEL, VIEW_ZOOM } from "../components/MapView";
 import { haversineKm, scoreOrbit } from "../engine/scoring";
-import type { OrbitChallenge, ViewKind } from "../engine/types";
+import type { Answer, LatLng, OrbitChallenge, ViewKind } from "../engine/types";
 import { fmtKm } from "./shared";
 
-interface Props { challenges: OrbitChallenge[]; daily: boolean; onFinish: (total: number, rounds: { label: string; score: number }[]) => void }
+export interface RemoteScore { score: number; reveal: Record<string, unknown> }
+export type Scorer = (a: Answer) => Promise<RemoteScore>;
 
-export default function Orbit({ challenges, daily, onFinish }: Props) {
+interface Props { challenges: OrbitChallenge[]; daily: boolean; onFinish: (total: number, rounds: { label: string; score: number }[]) => void; scorer?: Scorer }
+
+interface OrbitReveal { name?: string; coords?: LatLng; blurb?: string; distanceKm?: number }
+
+export default function Orbit({ challenges, daily, onFinish, scorer }: Props) {
   const [i, setI] = useState(0);
   const [guess, setGuess] = useState<{ lat: number; lng: number } | null>(null);
   const [revealed, setRevealed] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [reveal, setReveal] = useState<OrbitReveal | null>(null);
+  const [remoteScore, setRemoteScore] = useState<number | null>(null);
   const [hint, setHint] = useState(false);
   const [view, setView] = useState<ViewKind>(challenges[0].view);
   const [results, setResults] = useState<{ label: string; score: number }[]>([]);
   const c = challenges[i];
-  const km = guess && revealed ? haversineKm(guess, c.coords) : 0;
-  const score = guess ? scoreOrbit(haversineKm(guess, c.coords), hint) : 0;
+  const trueAt = reveal?.coords ?? c.coords;
+  const km = guess && revealed ? reveal?.distanceKm ?? haversineKm(guess, trueAt) : 0;
+  const score = remoteScore ?? (guess ? scoreOrbit(haversineKm(guess, c.coords), hint) : 0);
 
-  const next = () => {
-    const done = [...results, { label: c.name, score }];
-    if (i + 1 >= challenges.length) onFinish(done.reduce((s, r) => s + r.score, 0), done);
-    else { setResults(done); setI(i + 1); setGuess(null); setRevealed(false); setHint(false); setView(challenges[i + 1].view); }
+  const submit = async () => {
+    if (!guess || busy) return;
+    if (scorer) {
+      setBusy(true);
+      try {
+        const r = await scorer({ kind: "pin", at: guess, hintUsed: hint });
+        setRemoteScore(r.score);
+        setReveal(r.reveal as OrbitReveal);
+      } catch { /* fall back to local reveal below */ setReveal(null); setRemoteScore(null); }
+      setBusy(false);
+    }
+    setRevealed(true);
   };
 
-  const targetPins = useMemo(() => revealed ? [{ at: c.coords, color: "#37d67a", id: "true" }] : [], [revealed, c]);
+  const next = () => {
+    const done = [...results, { label: reveal?.name ?? c.name, score }];
+    if (i + 1 >= challenges.length) onFinish(done.reduce((s, r) => s + r.score, 0), done);
+    else { setResults(done); setI(i + 1); setGuess(null); setRevealed(false); setReveal(null); setRemoteScore(null); setHint(false); setView(challenges[i + 1].view); }
+  };
+
+  const targetPins = useMemo(() => revealed ? [{ at: trueAt, color: "#37d67a", id: "true" }] : [], [revealed, trueAt]);
   const guessPins = useMemo(() => [
     ...(guess ? [{ at: guess, color: "#ff5c39", id: "guess" }] : []),
-    ...(revealed ? [{ at: c.coords, color: "#37d67a", id: "true" }] : []),
-  ], [guess, revealed, c]);
+    ...(revealed ? [{ at: trueAt, color: "#37d67a", id: "true" }] : []),
+  ], [guess, revealed, trueAt]);
 
   return (
     <section className="mx-auto w-full max-w-6xl px-4 pb-16 pt-6 sm:px-6" data-testid="orbit-game">
@@ -52,8 +75,8 @@ export default function Orbit({ challenges, daily, onFinish }: Props) {
         </div>
         <div className="lg:col-span-2">
           <div className="overflow-hidden rounded-2xl border border-black/10 dark:border-white/10">
-            <MapView key={`g-${revealed ? c.id : "guess"}`} view={revealed ? "street" : "street"} center={revealed ? c.coords : { lat: 20, lng: 0 }} zoom={revealed ? 4 : 1}
-              pins={guessPins} line={revealed && guess ? [guess, c.coords] : null} interactivePin={!revealed} onPin={setGuess} testId="orbit-guess-map" className="h-[300px] w-full sm:h-[360px]" />
+            <MapView key={`g-${revealed ? c.id : "guess"}`} view={revealed ? "street" : "street"} center={revealed ? trueAt : { lat: 20, lng: 0 }} zoom={revealed ? 4 : 1}
+              pins={guessPins} line={revealed && guess ? [guess, trueAt] : null} interactivePin={!revealed} onPin={setGuess} testId="orbit-guess-map" className="h-[300px] w-full sm:h-[360px]" />
           </div>
           <p className="mt-2 text-sm text-[var(--muted)]">{revealed ? "Your pin (orange) vs the real-globe pin (green)." : "Click anywhere on the world map to drop your pin."}</p>
           {hint && <p className="mt-3 rounded-xl bg-[var(--panel)] px-4 py-3 text-sm">Continent: <strong>{c.continent}</strong>. Note: using a hint caps this round at 800 points.</p>}
@@ -62,10 +85,10 @@ export default function Orbit({ challenges, daily, onFinish }: Props) {
       <div className="mt-6 flex flex-wrap items-center gap-3">
         {!revealed && !hint && <button className="btn-ghost" onClick={() => setHint(true)}>Reveal continent hint</button>}
         {!revealed
-          ? <button className="btn-primary ml-auto" disabled={!guess} onClick={() => setRevealed(true)} data-testid="orbit-submit">Submit guess</button>
+          ? <button className="btn-primary ml-auto" disabled={!guess || busy} onClick={() => void submit()} data-testid="orbit-submit">{busy ? "Scoring…" : "Submit guess"}</button>
           : <>
-              <p className="text-lg"><strong>{c.name}</strong> - {fmtKm(km)} away. <span className="score-big">{score}</span> / 1000</p>
-              <p className="w-full text-sm text-[var(--muted)]">{c.blurb} Coordinates {c.coords.lat.toFixed(3)}, {c.coords.lng.toFixed(3)}.</p>
+              <p className="text-lg"><strong>{reveal?.name ?? c.name}</strong> - {fmtKm(km)} away. <span className="score-big">{score}</span> / 1000</p>
+              <p className="w-full text-sm text-[var(--muted)]">{reveal?.blurb ?? c.blurb} Coordinates {trueAt.lat.toFixed(3)}, {trueAt.lng.toFixed(3)}.</p>
               <button className="btn-primary ml-auto" onClick={next} data-testid="orbit-next">{i + 1 >= challenges.length ? "See results" : "Next round"}</button>
             </>}
       </div>
