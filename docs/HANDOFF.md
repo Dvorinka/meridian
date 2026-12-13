@@ -1,5 +1,7 @@
 # Handoff state (updated 2026-12-13, slices 1-4 done on branch meridian-loop-1)
 
+Successor workspace prepared at `/home/tdvorak/.local/share/opencode/worktree/88d18b/meridian-loop-2` on branch `meridian-loop-2` @ `536ee35` (continuation thread #1 hit its context budget after slice 4; its `t3_thread_launch` tool was unavailable in-session, so the worktree was created directly). Next thread: open that worktree and repeat the loop protocol below, starting with remaining slice 1 (content depth).
+
 ## Done and verified
 - Frontend foundation (React 19/Vite/TS/Tailwind v4): all 4 modes playable locally, guest profile in localStorage, ORBIT views satellite/night/street. Tests 7/7, build clean.
 - Go backend (`server/`, Gin + pgx + coder/websocket): goose-style migrations (0001-0003), seed from `server/seed/content.json` (generated from `src/content.ts` by `scripts/export-content.mjs` via tsx - regenerate, never hand-edit), server-authoritative scoring identical to TS (cross-tested pickDaily vector), published daily sets auto-published at boot, guest-token + email/password cookie auth, sessions/answers/finish, profile XP/streak/best, leaderboards, admin challenge CRUD + daily publish behind ADMIN_TOKEN, multiplayer rooms (REST create/join + WS lobby/start/submit/reveal/next/final).
