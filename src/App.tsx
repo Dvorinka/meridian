@@ -1,0 +1,139 @@
+import { Suspense, lazy, useEffect, useMemo, useState } from "react";
+import { MAJORITY, ORBIT, ORIGIN, SCALE } from "./content";
+import { pickDaily, utcToday } from "./engine/scoring";
+import type { ModeId } from "./engine/types";
+import { DAILY_ROUNDS } from "./engine/types";
+const Orbit = lazy(() => import("./games/Orbit"));
+import { MajorityGame, OriginGame, ScaleGame } from "./games/SimpleModes";
+
+type Screen = { name: "home" } | { name: "play"; mode: ModeId; daily: boolean } | { name: "result"; mode: ModeId; daily: boolean; total: number; rounds: { label: string; score: number }[] };
+interface Profile { xp: number; streak: number; lastDay: string; dailyDone: Record<string, number>; best: Record<string, number> }
+const KEY = "meridian-profile-v1";
+const load = (): Profile => { try { return JSON.parse(localStorage.getItem(KEY) ?? "") as Profile; } catch { return { xp: 0, streak: 0, lastDay: "", dailyDone: {}, best: {} }; } };
+
+const CARDS: { mode: ModeId; title: string; cat: string; accent: string; blurb: string; detail: string }[] = [
+  { mode: "orbit", title: "Orbit", cat: "DISCOVER", accent: "accent-orbit", blurb: "Read a place from satellite, night-lights or street imagery. Drop a pin. How close were you?", detail: "Satellite · Night lights · Streets" },
+  { mode: "origin", title: "Origin", cat: "DISCOVER", accent: "accent-origin", blurb: "Where does it actually come from? Domestication, invention and production are not the same answer.", detail: "Food · Animals · Inventions · Materials" },
+  { mode: "scale", title: "Scale", cat: "ESTIMATE", accent: "accent-scale", blurb: "Populations, river lengths, coffee habits. Estimate the number; percentage error decides.", detail: "Every answer sourced and dated" },
+  { mode: "majority", title: "Majority", cat: "THINK", accent: "accent-majority", blurb: "Do not just know the answer - predict everyone else's. Majority rewards the obvious. Rarity rewards the clever.", detail: "Majority and Rarity variants" },
+];
+
+export default function App() {
+  const [screen, setScreen] = useState<Screen>({ name: "home" });
+  const [profile, setProfile] = useState<Profile>(load);
+  const [dark, setDark] = useState(() => localStorage.getItem("meridian-theme") === "dark" || (!localStorage.getItem("meridian-theme") && matchMedia("(prefers-color-scheme: dark)").matches));
+  useEffect(() => { document.documentElement.classList.toggle("dark", dark); localStorage.setItem("meridian-theme", dark ? "dark" : "light"); }, [dark]);
+  const today = utcToday();
+  const save = (p: Profile) => { setProfile(p); localStorage.setItem(KEY, JSON.stringify(p)); };
+
+  const finish = (mode: ModeId, daily: boolean, total: number, rounds: { label: string; score: number }[]) => {
+    const p = { ...profile, xp: profile.xp + Math.round(total / 10), dailyDone: { ...profile.dailyDone }, best: { ...profile.best } };
+    if ((p.best[mode] ?? 0) < total) p.best[mode] = total;
+    if (daily) {
+      p.dailyDone[`${mode}:${today}`] = total;
+      if (p.lastDay !== today) { p.streak = p.lastDay === new Date(Date.now() - 864e5).toISOString().slice(0, 10) ? p.streak + 1 : 1; p.lastDay = today; }
+    }
+    save(p); setScreen({ name: "result", mode, daily, total, rounds });
+  };
+
+  const dailySets = useMemo(() => ({
+    orbit: pickDaily(ORBIT, today, "orbit", DAILY_ROUNDS.orbit),
+    origin: pickDaily(ORIGIN, today, "origin", DAILY_ROUNDS.origin),
+    scale: pickDaily(SCALE, today, "scale", DAILY_ROUNDS.scale),
+    majority: pickDaily(MAJORITY, today, "majority", DAILY_ROUNDS.majority),
+  }), [today]);
+  const practiseSets = useMemo(() => ({
+    orbit: [...ORBIT].sort(() => Math.random() - 0.5).slice(0, 5),
+    origin: [...ORIGIN].sort(() => Math.random() - 0.5).slice(0, 5),
+    scale: [...SCALE].sort(() => Math.random() - 0.5).slice(0, 5),
+    majority: [...MAJORITY].sort(() => Math.random() - 0.5).slice(0, 7),
+  }), [screen]);
+
+  const gameEl = (mode: ModeId, daily: boolean, onDone: (t: number, r: { label: string; score: number }[]) => void) => {
+    const done: (t: number, r: { label: string; score: number }[]) => void = (t, r) => onDone(t, r);
+    if (mode === "orbit") return <Suspense key={daily ? "d" : "p"} fallback={<p className="p-8">Loading maps…</p>}><Orbit challenges={daily ? dailySets.orbit : practiseSets.orbit} daily={daily} onFinish={done} /></Suspense>;
+    if (mode === "scale") return <ScaleGame key="s" items={daily ? dailySets.scale : practiseSets.scale} daily={daily} onFinish={done} />;
+    if (mode === "origin") return <OriginGame key="o" items={daily ? dailySets.origin : practiseSets.origin} daily={daily} onFinish={done} />;
+    return <MajorityGame key="m" items={daily ? dailySets.majority : practiseSets.majority} daily={daily} onFinish={done} />;
+  };
+
+  const dailyTotal = (["orbit", "origin", "scale", "majority"] as ModeId[]).reduce((s, m) => s + (profile.dailyDone[`${m}:${today}`] ?? 0), 0);
+  const dailyDoneCount = (["orbit", "origin", "scale", "majority"] as ModeId[]).filter((m) => `${m}:${today}` in profile.dailyDone).length;
+  const dateLabel = new Date().toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
+
+  return (
+    <div className="min-h-screen">
+      <header className="sticky top-0 z-40 border-b border-[var(--line)] bg-[var(--bg)]/90 backdrop-blur">
+        <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3 sm:px-6">
+          <button onClick={() => setScreen({ name: "home" })} className="text-left" data-testid="brand">
+            <span className="text-lg font-bold tracking-[0.22em]">MERIDIAN</span>
+            <span className="block text-[10px] tracking-[0.3em] text-[var(--muted)]">FOUR GAMES. EVERY DAY.</span>
+          </button>
+          <nav className="ml-auto flex items-center gap-1 text-sm" aria-label="Main">
+            {(["Discover", "Estimate", "Think"] as const).map((n) => (
+              <button key={n} className="hidden rounded-full px-3 py-1.5 hover:bg-[var(--panel)] sm:block" onClick={() => setScreen({ name: "home" })}>{n}</button>))}
+            <button className="rounded-full px-3 py-1.5 hover:bg-[var(--panel)]" onClick={() => setScreen({ name: "home" })}>Profile</button>
+            <button className="chipbtn" onClick={() => setDark(!dark)} aria-label="Toggle theme">{dark ? "Light" : "Dark"}</button>
+          </nav>
+        </div>
+      </header>
+
+      {screen.name === "home" && (
+        <main className="mx-auto w-full max-w-6xl px-4 pb-16 pt-8 sm:px-6">
+          <p className="text-sm text-[var(--muted)]">{dateLabel} - new daily set at 00:00 UTC</p>
+          <h1 className="mt-2 max-w-2xl text-4xl font-semibold leading-[1.05] tracking-tight sm:text-6xl">One platform.<br />Four ways to be wrong.</h1>
+          <p className="mt-4 max-w-xl text-[var(--muted)]">Short daily games in geography, origins, numbers and thinking like everyone else. Two to five minutes each. No account needed to play today.</p>
+
+          <div className="mt-8 grid gap-3 sm:grid-cols-3">
+            <div className="card p-5"><p className="text-xs tracking-[0.2em] text-[var(--muted)]">TODAY</p><p className="mt-1 text-3xl font-bold">{dailyTotal.toLocaleString()} <span className="text-base font-medium text-[var(--muted)]">/ 22,000</span></p><p className="text-sm text-[var(--muted)]">{dailyDoneCount} of 4 daily sets complete</p></div>
+            <div className="card p-5"><p className="text-xs tracking-[0.2em] text-[var(--muted)]">STREAK</p><p className="mt-1 text-3xl font-bold">{profile.streak} day{profile.streak === 1 ? "" : "s"}</p><p className="text-sm text-[var(--muted)]">Finish any daily set to keep it alive</p></div>
+            <div className="card p-5"><p className="text-xs tracking-[0.2em] text-[var(--muted)]">LEVEL PROGRESS (GUEST)</p><p className="mt-1 text-3xl font-bold">{profile.xp} XP</p><p className="text-sm text-[var(--muted)]">Synced across devices once accounts ship (Phase 1 backend)</p></div>
+          </div>
+
+          <div className="mt-10 grid gap-4 sm:grid-cols-2">
+            {CARDS.map((c) => {
+              const doneToday = profile.dailyDone[`${c.mode}:${today}`];
+              return (
+                <article key={c.mode} className="card p-6">
+                  <div className="flex items-center gap-2"><span className="text-[11px] font-bold tracking-[0.2em] text-[var(--muted)]">{c.cat}</span><span className={`chip ${c.accent}`}>{c.title.toUpperCase()}</span>
+                    {doneToday !== undefined && <span className="ml-auto text-sm font-semibold text-emerald-600 dark:text-emerald-400">{doneToday.toLocaleString()} today</span>}</div>
+                  <h2 className="mt-3 text-2xl font-semibold tracking-tight">{c.title}</h2>
+                  <p className="mt-1 min-h-12 text-[var(--muted)]">{c.blurb}</p>
+                  <p className="text-xs text-[var(--muted)]">{c.detail} - {DAILY_ROUNDS[c.mode]} rounds daily</p>
+                  <div className="mt-5 flex flex-wrap gap-2">
+                    <button className="btn-primary" disabled={doneToday !== undefined} onClick={() => setScreen({ name: "play", mode: c.mode, daily: true })} data-testid={`play-${c.mode}-daily`}>
+                      {doneToday !== undefined ? "Daily complete" : `Play today's ${c.title}`}</button>
+                    <button className="btn-ghost" onClick={() => setScreen({ name: "play", mode: c.mode, daily: false })} data-testid={`play-${c.mode}-practice`}>Practice</button>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+
+          <section className="card mt-8 p-6">
+            <h2 className="text-lg font-semibold">Multiplayer rooms and leaderboards</h2>
+            <p className="mt-1 max-w-2xl text-sm text-[var(--muted)]">Phase 4 in the roadmap: private rooms with codes, live WebSocket rounds and daily leaderboards. The scoring and daily-set engine in this build is the same one those rooms will run server-side - see <code>docs/ARCHITECTURE.md</code>.</p>
+          </section>
+        </main>
+      )}
+
+      {screen.name === "play" && gameEl(screen.mode, screen.daily, (t, r) => finish(screen.mode, screen.daily, t, r))}
+
+      {screen.name === "result" && (
+        <main className="mx-auto w-full max-w-2xl px-4 pb-16 pt-10 sm:px-6" data-testid="result-screen">
+          <span className="chip accent-orbit">{screen.daily ? "DAILY COMPLETE" : "PRACTICE COMPLETE"}</span>
+          <h1 className="mt-3 text-4xl font-semibold tracking-tight">{screen.mode[0].toUpperCase() + screen.mode.slice(1)}: {screen.total.toLocaleString()} <span className="text-lg text-[var(--muted)]">/ {DAILY_ROUNDS[screen.mode] * 1000}</span></h1>
+          <ul className="mt-6 divide-y divide-[var(--line)]">
+            {screen.rounds.map((r, i) => <li key={i} className="flex justify-between py-3"><span className="text-[var(--muted)]">{r.label}</span><strong>{r.score.toLocaleString()}</strong></li>)}
+          </ul>
+          <div className="mt-8 flex flex-wrap gap-2">
+            <button className="btn-primary" onClick={() => setScreen({ name: "home" })}>Back home</button>
+            <button className="btn-ghost" onClick={() => setScreen({ name: "play", mode: screen.mode, daily: false })}>Practice again</button>
+            <button className="btn-ghost" onClick={() => { const txt = `Meridian ${screen.mode} ${today}: ${screen.total}/${DAILY_ROUNDS[screen.mode] * 1000}`; navigator.clipboard?.writeText(txt).catch(() => undefined); }}>Copy result</button>
+          </div>
+        </main>
+      )}
+      <footer className="border-t border-[var(--line)] py-6 text-center text-xs text-[var(--muted)]">Imagery: Esri World Imagery - NASA GIBS VIIRS City Lights - © OpenStreetMap contributors. Daily sets reset 00:00 UTC.</footer>
+    </div>
+  );
+}
