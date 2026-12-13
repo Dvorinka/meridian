@@ -50,6 +50,13 @@ export const finishSession = (sessionId: string) =>
 export const fetchProfile = () => apiFetch<ApiProfile>("/api/profile");
 export const fetchLeaderboard = (mode?: ModeId) =>
   apiFetch<LeaderboardEntry[]>(`/api/leaderboard?scope=daily${mode ? `&mode=${mode}` : ""}`);
+export const createRoom = (game: ModeId, rounds?: number) =>
+  apiFetch<{ code: string; game: ModeId }>("/api/rooms", { method: "POST", body: JSON.stringify({ game, rounds }) });
+export const joinRoom = (code: string) =>
+  apiFetch<{ code: string; players: number }>(`/api/rooms/${code.toUpperCase()}/join`, { method: "POST", body: "{}" });
+/** coder/websocket room endpoint authenticates via ?token=<guest token>. */
+export const roomWsUrl = (code: string) =>
+  `${API_URL.replace(/^http/, "ws")}/ws/rooms/${code.toUpperCase()}?token=${encodeURIComponent(guestToken())}`;
 
 /** Public payloads carry no answer fields; default them so local scoring code paths stay type-safe pre-reveal. */
 export function payloadToChallenge(game: ModeId, payload: Record<string, unknown>): Challenge {

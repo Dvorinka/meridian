@@ -24,6 +24,6 @@ curl localhost:8081/api/health
 Gin + pgx server in `server/`: migrations + seed on boot, server-authoritative scored sessions, published daily sets (identical picker to the TS prototype), guest-token and email/password auth, profile/leaderboard endpoints, admin challenge CRUD + daily publish (`X-Admin-Token`, dev token `dev-admin-token`), multiplayer rooms over WebSocket. Frontend <-> API integration has landed: copy `.env.example` to `.env.local` (`VITE_API_URL=http://localhost:8081`) for server-scored play with guest token in localStorage; without it the frontend plays standalone with local scoring. See `docs/HANDOFF.md` for state and remaining work.
 
 ## Not yet built (roadmap, not mocked)
-Multiplayer/admin/accounts UIs, larger content sets. Cards on the homepage say so rather than presenting dead buttons. Continuation state lives in `docs/HANDOFF.md`.
+Admin/accounts UIs, larger content sets. Cards on the homepage say so rather than presenting dead buttons. Continuation state lives in `docs/HANDOFF.md`. Multiplayer rooms (create/join by code, live WS rounds) are built - see "Play with friends" on the homepage when `VITE_API_URL` is set.
 
 Imagery attribution: Esri World Imagery, NASA GIBS VIIRS City Lights 2012, © OpenStreetMap contributors. Re-evaluate licensing before production launch.

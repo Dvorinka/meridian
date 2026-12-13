@@ -158,6 +158,7 @@ func wsRoom(c *gin.Context) {
 	r.Players[ident.UserID] = displayName(c, ident.UserID)
 	r.mu.Unlock()
 	defer func() { r.mu.Lock(); delete(r.conns, ident.UserID); r.mu.Unlock() }()
+	conn.Write(context.Background(), websocket.MessageText, mustJSON(map[string]any{"type": "welcome", "user_id": ident.UserID, "name": r.Players[ident.UserID], "is_host": ident.UserID == r.Host}))
 	r.broadcast(map[string]any{"type": "lobby", "players": playerList(r), "game": r.Game, "rounds": len(r.IDs)})
 	ctx := context.Background()
 	for {
@@ -218,12 +219,21 @@ func wsRoom(c *gin.Context) {
 	}
 }
 
-func playerList(r *Room) []string {
+func playerList(r *Room) []struct {
+	ID   string `json:"id"`
+	Name string `json:"name"`
+} {
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	out := []string{}
-	for _, n := range r.Players {
-		out = append(out, n)
+	out := []struct {
+		ID   string `json:"id"`
+		Name string `json:"name"`
+	}{}
+	for id, n := range r.Players {
+		out = append(out, struct {
+			ID   string `json:"id"`
+			Name string `json:"name"`
+		}{id, n})
 	}
 	return out
 }
@@ -242,8 +252,8 @@ func (r *Room) publicRound(i int) json.RawMessage {
 		return nil
 	}
 	var ch Challenge
-	db.QueryRow(context.Background(), `select payload from challenges where id=$1`, r.IDs[i]).Scan(&ch.Payload)
-	return ch.Payload
+	db.QueryRow(context.Background(), `select id,game_id,payload,answer_key from challenges where id=$1`, r.IDs[i]).Scan(&ch.ID, &ch.GameID, &ch.Payload, &ch.AnswerKey)
+	return publicChallenge(ch).Payload
 }
 func (r *Room) reveal(c *gin.Context) {
 	r.mu.Lock()
@@ -263,7 +273,7 @@ func (r *Room) reveal(c *gin.Context) {
 	for uid_, ans := range subs {
 		s, rev := scoreAnswer(ch, ans)
 		r.Scores[uid_] += s
-		results = append(results, map[string]any{"user": r.Players[uid_], "score": s, "reveal": rev})
+		results = append(results, map[string]any{"user": r.Players[uid_], "user_id": uid_, "score": s, "reveal": rev})
 	}
 	r.mu.Unlock()
 	r.broadcast(map[string]any{"type": "reveal", "round": idx + 1, "results": results, "standings": r.SnapshotScores()})

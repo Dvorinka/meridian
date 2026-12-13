@@ -3,12 +3,13 @@ import { MAJORITY, ORBIT, ORIGIN, SCALE } from "./content";
 import { pickDaily, utcToday } from "./engine/scoring";
 import type { Challenge, ModeId } from "./engine/types";
 import { DAILY_ROUNDS } from "./engine/types";
-import { apiEnabled, createSession, fetchLeaderboard, fetchProfile, finishSession, payloadToChallenge, submitAnswer } from "./api";
+import { apiEnabled, createRoom, createSession, fetchLeaderboard, fetchProfile, finishSession, joinRoom, payloadToChallenge, submitAnswer } from "./api";
 import type { ApiProfile, LeaderboardEntry } from "./api";
 const Orbit = lazy(() => import("./games/Orbit"));
 import { MajorityGame, OriginGame, ScaleGame } from "./games/SimpleModes";
+import Room from "./games/Room";
 
-type Screen = { name: "home" } | { name: "play"; mode: ModeId; daily: boolean; sessionId?: string; remote?: Challenge[] } | { name: "result"; mode: ModeId; daily: boolean; total: number; rounds: { label: string; score: number }[] };
+type Screen = { name: "home" } | { name: "play"; mode: ModeId; daily: boolean; sessionId?: string; remote?: Challenge[] } | { name: "room"; code: string; mode: ModeId; isHost?: boolean } | { name: "result"; mode: ModeId; daily: boolean; total: number; rounds: { label: string; score: number }[] };
 interface Profile { xp: number; streak: number; lastDay: string; dailyDone: Record<string, number>; best: Record<string, number> }
 const KEY = "meridian-profile-v1";
 const load = (): Profile => { try { return JSON.parse(localStorage.getItem(KEY) ?? "") as Profile; } catch { return { xp: 0, streak: 0, lastDay: "", dailyDone: {}, best: {} }; } };
@@ -27,6 +28,10 @@ export default function App() {
   useEffect(() => { document.documentElement.classList.toggle("dark", dark); localStorage.setItem("meridian-theme", dark ? "dark" : "light"); }, [dark]);
   const today = utcToday();
   const save = (p: Profile) => { setProfile(p); localStorage.setItem(KEY, JSON.stringify(p)); };
+  const [roomMode, setRoomMode] = useState<ModeId>("scale");
+  const [joinCode, setJoinCode] = useState("");
+  const [roomBusy, setRoomBusy] = useState(false);
+  const [roomError, setRoomError] = useState("");
   const [apiProfile, setApiProfile] = useState<ApiProfile | null>(null);
   const [leaderboard, setLeaderboard] = useState<LeaderboardEntry[] | null>(null);
   const [starting, setStarting] = useState<string | null>(null);
@@ -49,6 +54,22 @@ export default function App() {
       } catch { setStarting(null); /* ponytail: API down or 409 daily-done -> local fallback below */ }
     }
     setScreen({ name: "play", mode, daily });
+  };
+
+  const startRoom = async (join: boolean) => {
+    setRoomBusy(true); setRoomError("");
+    try {
+      if (join) {
+        const c = joinCode.trim().toUpperCase();
+        if (c.length < 4) { setRoomError("Enter the room code from your host."); setRoomBusy(false); return; }
+        const r = await joinRoom(c);
+        setScreen({ name: "room", code: r.code, mode: roomMode });
+      } else {
+        const r = await createRoom(roomMode);
+        setScreen({ name: "room", code: r.code, mode: roomMode, isHost: true });
+      }
+    } catch { setRoomError(join ? "Room not found - check the code and that the host still has it open." : "Could not create a room - is the API running?"); }
+    setRoomBusy(false);
   };
 
   const finish = async (mode: ModeId, daily: boolean, localTotal: number, rounds: { label: string; score: number }[], sessionId?: string) => {
@@ -142,6 +163,27 @@ export default function App() {
             })}
           </div>
 
+          <section className="card mt-8 p-6" data-testid="multiplayer">
+            <h2 className="text-lg font-semibold">Play with friends</h2>
+            {apiEnabled ? <>
+              <p className="mt-1 max-w-2xl text-sm text-[var(--muted)]">Create a room, share the 6-letter code, and race through the same rounds live. Everyone answers, then scores reveal together.</p>
+              <div className="mt-4 flex flex-wrap items-center gap-2">
+                <span className="text-sm text-[var(--muted)]" id="room-mode-label">Mode</span>
+                <span className="flex gap-1.5" role="group" aria-labelledby="room-mode-label">
+                  {(["orbit", "origin", "scale", "majority"] as ModeId[]).map((m) => (
+                    <button key={m} className={`chipbtn ${roomMode === m ? "chipbtn-on" : ""}`} onClick={() => setRoomMode(m)} aria-pressed={roomMode === m} data-testid={`room-mode-${m}`}>{m[0].toUpperCase() + m.slice(1)}</button>
+                  ))}
+                </span>
+                <button className="btn-primary" disabled={roomBusy} onClick={() => void startRoom(false)} data-testid="room-create">{roomBusy ? "Opening…" : "Create room"}</button>
+              </div>
+              <form className="mt-3 flex flex-wrap gap-2" onSubmit={(e) => { e.preventDefault(); void startRoom(true); }}>
+                <input className="input uppercase" placeholder="Room code" value={joinCode} onChange={(e) => setJoinCode(e.target.value)} data-testid="room-join-code" aria-label="Room code" maxLength={10} />
+                <button className="btn-ghost" disabled={roomBusy || !joinCode.trim()} data-testid="room-join">Join room</button>
+              </form>
+              {roomError && <p className="mt-3 text-sm text-red-600 dark:text-red-400" role="alert">{roomError}</p>}
+            </> : <p className="mt-1 max-w-2xl text-sm text-[var(--muted)]">Multiplayer rooms need the API - set <code>VITE_API_URL</code> (see <code>.env.example</code>) and restart the dev server.</p>}
+          </section>
+
           <section className="card mt-8 p-6" data-testid="leaderboard">
             <h2 className="text-lg font-semibold">Today&apos;s leaderboard</h2>
             {leaderboard ? (
@@ -153,6 +195,7 @@ export default function App() {
       )}
 
       {screen.name === "play" && gameEl(screen)}
+      {screen.name === "room" && <Room code={screen.code} game={screen.mode} isHost={screen.isHost} onExit={() => setScreen({ name: "home" })} />}
 
       {screen.name === "result" && (
         <main className="mx-auto w-full max-w-2xl px-4 pb-16 pt-10 sm:px-6" data-testid="result-screen">
