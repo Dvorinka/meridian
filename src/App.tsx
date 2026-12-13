@@ -9,8 +9,9 @@ const Orbit = lazy(() => import("./games/Orbit"));
 import { MajorityGame, OriginGame, ScaleGame } from "./games/SimpleModes";
 import Room from "./games/Room";
 import Admin from "./games/Admin";
+import Account from "./games/Account";
 
-type Screen = { name: "home" } | { name: "play"; mode: ModeId; daily: boolean; sessionId?: string; remote?: Challenge[] } | { name: "room"; code: string; mode: ModeId; isHost?: boolean } | { name: "admin" } | { name: "result"; mode: ModeId; daily: boolean; total: number; rounds: { label: string; score: number }[] };
+type Screen = { name: "home" } | { name: "play"; mode: ModeId; daily: boolean; sessionId?: string; remote?: Challenge[] } | { name: "room"; code: string; mode: ModeId; isHost?: boolean } | { name: "admin" } | { name: "account" } | { name: "result"; mode: ModeId; daily: boolean; total: number; rounds: { label: string; score: number }[] };
 interface Profile { xp: number; streak: number; lastDay: string; dailyDone: Record<string, number>; best: Record<string, number> }
 const KEY = "meridian-profile-v1";
 const load = (): Profile => { try { return JSON.parse(localStorage.getItem(KEY) ?? "") as Profile; } catch { return { xp: 0, streak: 0, lastDay: "", dailyDone: {}, best: {} }; } };
@@ -126,7 +127,7 @@ export default function App() {
           <nav className="ml-auto flex items-center gap-1 text-sm" aria-label="Main">
             {(["Discover", "Estimate", "Think"] as const).map((n) => (
               <button key={n} className="hidden rounded-full px-3 py-1.5 hover:bg-[var(--panel)] sm:block" onClick={() => setScreen({ name: "home" })}>{n}</button>))}
-            <button className="rounded-full px-3 py-1.5 hover:bg-[var(--panel)]" onClick={() => setScreen({ name: "home" })}>Profile</button>
+            <button className="rounded-full px-3 py-1.5 hover:bg-[var(--panel)]" onClick={() => setScreen(apiEnabled ? { name: "account" } : { name: "home" })} data-testid="nav-account">{apiProfile?.email && !apiProfile.email.startsWith("guest:") ? apiProfile.name || "Account" : "Profile"}</button>
             {apiEnabled && <button className="rounded-full px-3 py-1.5 hover:bg-[var(--panel)]" onClick={() => setScreen({ name: "admin" })} data-testid="nav-admin">Admin</button>}
             <button className="chipbtn" onClick={() => setDark(!dark)} aria-label="Toggle theme">{dark ? "Light" : "Dark"}</button>
           </nav>
@@ -142,7 +143,7 @@ export default function App() {
           <div className="mt-8 grid gap-3 sm:grid-cols-3">
             <div className="card p-5"><p className="text-xs tracking-[0.2em] text-[var(--muted)]">TODAY</p><p className="mt-1 text-3xl font-bold">{dailyTotal.toLocaleString()} <span className="text-base font-medium text-[var(--muted)]">/ 22,000</span></p><p className="text-sm text-[var(--muted)]">{dailyDoneCount} of 4 daily sets complete</p></div>
             <div className="card p-5"><p className="text-xs tracking-[0.2em] text-[var(--muted)]">STREAK</p><p className="mt-1 text-3xl font-bold">{apiProfile?.streak ?? profile.streak} day{(apiProfile?.streak ?? profile.streak) === 1 ? "" : "s"}</p><p className="text-sm text-[var(--muted)]">Finish any daily set to keep it alive</p></div>
-            <div className="card p-5"><p className="text-xs tracking-[0.2em] text-[var(--muted)]">{apiProfile ? "LEVEL PROGRESS (SERVER GUEST)" : "LEVEL PROGRESS (LOCAL GUEST)"}</p><p className="mt-1 text-3xl font-bold">{apiProfile?.xp ?? profile.xp} XP</p><p className="text-sm text-[var(--muted)]">{apiProfile ? `Best this week saved server-side${apiProfile.best.orbit ? ` · Orbit ${apiProfile.best.orbit.toLocaleString()}` : ""}` : "Set VITE_API_URL to sync profile to the server"}</p></div>
+            <div className="card p-5"><p className="text-xs tracking-[0.2em] text-[var(--muted)]">{apiProfile?.email && !apiProfile.email.startsWith("guest:") ? "LEVEL PROGRESS" : apiProfile ? "LEVEL PROGRESS (SERVER GUEST)" : "LEVEL PROGRESS (LOCAL GUEST)"}</p><p className="mt-1 text-3xl font-bold">{apiProfile?.xp ?? profile.xp} XP</p><p className="text-sm text-[var(--muted)]">{apiProfile ? `Best this week saved server-side${apiProfile.best.orbit ? ` · Orbit ${apiProfile.best.orbit.toLocaleString()}` : ""}` : "Set VITE_API_URL to sync profile to the server"}</p></div>
           </div>
 
           <div className="mt-10 grid gap-4 sm:grid-cols-2">
@@ -199,6 +200,7 @@ export default function App() {
       {screen.name === "play" && gameEl(screen)}
       {screen.name === "room" && <Room code={screen.code} game={screen.mode} isHost={screen.isHost} onExit={() => setScreen({ name: "home" })} />}
       {screen.name === "admin" && <Admin />}
+      {screen.name === "account" && <Account profile={apiProfile} onAuthChange={refreshApi} />}
 
       {screen.name === "result" && (
         <main className="mx-auto w-full max-w-2xl px-4 pb-16 pt-10 sm:px-6" data-testid="result-screen">

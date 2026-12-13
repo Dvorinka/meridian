@@ -1,4 +1,4 @@
-# Handoff state (updated 2026-12-13, slices 1-3 done on branch meridian-loop-1)
+# Handoff state (updated 2026-12-13, slices 1-4 done on branch meridian-loop-1)
 
 ## Done and verified
 - Frontend foundation (React 19/Vite/TS/Tailwind v4): all 4 modes playable locally, guest profile in localStorage, ORBIT views satellite/night/street. Tests 7/7, build clean.
@@ -11,10 +11,11 @@
 
 - Slice 3 DONE (admin UI): header "Admin" (API mode only) -> `src/games/Admin.tsx`: token gate (sessionStorage `meridian-admin-token`, X-Admin-Token), challenge list grouped by mode with status, JSON payload/answer-key editors, status patch, create-challenge form, publish-daily by date. Server: admin list now returns challenge `status`. Verified: 401 on wrong token, list/editor/publish in headless Chrome, create+archive round-trip via API.
 
+- Slice 4 DONE (accounts UI): Profile button -> `src/games/Account.tsx` register/login forms (API mode); on auth the client calls the new `POST /api/auth/merge`, which folds the guest-token user's sessions + profile (xp sum, best max, streak max) into the cookie account (conflicting daily attempts keep the higher total) and deletes the guest. Also added `POST /api/auth/logout` and name/email on `GET /api/profile`. Header shows the account name when signed in. Verified: API merge flow (guest daily XP/best/streak carried over), headless-Chrome register -> signed-in view. Gotcha: open the dev server as `http://localhost:5173`, not `127.0.0.1` - different sites for cookies, so the Lax session cookie is blocked from 127.0.0.1.
+
 ## Remaining (next slices, in order)
-1. Accounts UI: register/login forms, guest merge.
-3. Content depth: more challenges per mode (need >=20 orbit for variety), ORIGIN map-based country picking (currently select), majority real distributions accumulation job.
-4. Polish: OpenAPI spec from routes, rate limiting, imagery licensing review, SEO/analytics, prod deploy (Ployz/Dokploy + Cloudflare).
+1. Content depth: more challenges per mode (need >=20 orbit for variety), ORIGIN map-based country picking (currently select), majority real distributions accumulation job.
+2. Polish: OpenAPI spec from routes, rate limiting, imagery licensing review, SEO/analytics, prod deploy (Ployz/Dokploy + Cloudflare).
 
 ## Rules for continuation threads
 - Commit each verified slice with trailer `Authored By: TDvorak <info@tdvorak.dev>`. Run `pnpm test && pnpm build`, `go test ./...` (in server/), and API smoke before committing.

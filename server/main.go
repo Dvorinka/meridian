@@ -76,6 +76,8 @@ func main() {
 	})
 	r.POST("/api/auth/register", register)
 	r.POST("/api/auth/login", login)
+	r.POST("/api/auth/logout", logout)
+	r.POST("/api/auth/merge", mergeGuest)
 	r.GET("/api/daily", dailyHandler)
 	r.GET("/api/profile", authRequired, profileHandler)
 	r.GET("/api/leaderboard", leaderboardHandler)
@@ -199,7 +201,103 @@ func profileHandler(c *gin.Context) {
 	var last *time.Time
 	best := map[string]int{}
 	db.QueryRow(c, `select xp,streak_days,longest_streak,last_daily_date,best from user_profiles where user_id=$1`, uid(c)).Scan(&xp, &streak, &longest, &last, &best)
-	c.JSON(200, gin.H{"xp": xp, "streak": streak, "longest_streak": longest, "last_daily_date": last, "best": best})
+	var email, name string
+	db.QueryRow(c, `select coalesce(email,''),coalesce(display_name,'') from users where id=$1`, uid(c)).Scan(&email, &name)
+	c.JSON(200, gin.H{"xp": xp, "streak": streak, "longest_streak": longest, "last_daily_date": last, "best": best, "email": email, "name": name})
+}
+
+func logout(c *gin.Context) {
+	if tok, err := c.Cookie("session"); err == nil && tok != "" {
+		db.Exec(c, `delete from sessions_auth where token_hash=$1`, hashToken(tok))
+	}
+	c.SetCookie("session", "", -1, "/", "", false, true)
+	c.JSON(200, gin.H{"ok": true})
+}
+
+func userByCookie(c *gin.Context) (string, error) {
+	tok, err := c.Cookie("session")
+	if err != nil || tok == "" {
+		return "", errors.New("no cookie session")
+	}
+	var uid string
+	err = db.QueryRow(c, `select user_id from sessions_auth where token_hash=$1 and expires_at>now()`, hashToken(tok)).Scan(&uid)
+	return uid, err
+}
+func userByGuestHeader(c *gin.Context) (string, error) {
+	tok := c.GetHeader("X-Guest-Token")
+	if tok == "" {
+		return "", errors.New("no guest token")
+	}
+	var uid string
+	err := db.QueryRow(c, `select id from users where email=$1`, "guest:"+hashToken(tok)).Scan(&uid)
+	return uid, err
+}
+
+// mergeGuest moves the guest-token user's history into the cookie account, then deletes the guest.
+// Daily attempts both played: keep the higher total (unique index guard), delete the loser.
+func mergeGuest(c *gin.Context) {
+	acct, err1 := userByCookie(c)
+	guest, err2 := userByGuestHeader(c)
+	if err1 != nil || err2 != nil || acct == guest {
+		c.JSON(200, gin.H{"ok": true, "merged": false})
+		return
+	}
+	// conflicting dailies: delete lower-scored of guest/account pair
+	rows, _ := db.Query(c, `select g.id, coalesce(g.total_score,0), coalesce(a.total_score,0), a.id
+		from game_sessions g join game_sessions a on a.user_id=$1 and a.game_id=g.game_id and a.daily_date=g.daily_date and a.mode='daily'
+		where g.user_id=$2 and g.mode='daily'`, acct, guest)
+	type pair struct {
+		gid string
+		gs  int
+		as  int
+		aid string
+	}
+	pairs := []pair{}
+	for rows.Next() {
+		var p pair
+		rows.Scan(&p.gid, &p.gs, &p.as, &p.aid)
+		pairs = append(pairs, p)
+	}
+	rows.Close()
+	for _, p := range pairs {
+		if p.gs > p.as {
+			db.Exec(c, `delete from game_sessions where id=$1`, p.aid)
+		} else {
+			db.Exec(c, `delete from game_sessions where id=$1`, p.gid)
+		}
+	}
+	db.Exec(c, `update game_sessions set user_id=$1 where user_id=$2`, acct, guest)
+	db.Exec(c, `update rooms set host_user=null where host_user=$1`, guest)
+	// profile merge: xp sums, best is per-game max, streaks take the max, latest last_daily wins
+	var gxp, axp int64
+	var gstreak, astreak, glong, along int
+	var glast, alast *time.Time
+	var gbestB, abestB []byte
+	db.QueryRow(c, `select xp,streak_days,longest_streak,last_daily_date,best from user_profiles where user_id=$1`, guest).Scan(&gxp, &gstreak, &glong, &glast, &gbestB)
+	db.QueryRow(c, `select xp,streak_days,longest_streak,last_daily_date,best from user_profiles where user_id=$1`, acct).Scan(&axp, &astreak, &along, &alast, &abestB)
+	gbest, abest := map[string]int{}, map[string]int{}
+	json.Unmarshal(gbestB, &gbest)
+	json.Unmarshal(abestB, &abest)
+	for k, v := range gbest {
+		if v > abest[k] {
+			abest[k] = v
+		}
+	}
+	last := alast
+	if glast != nil && (last == nil || glast.After(*last)) {
+		last = glast
+	}
+	bb, _ := json.Marshal(abest)
+	streak, longest := astreak, along
+	if gstreak > streak {
+		streak = gstreak
+	}
+	if glong > longest {
+		longest = glong
+	}
+	db.Exec(c, `update user_profiles set xp=$2, streak_days=$3, longest_streak=$4, last_daily_date=$5, best=$6, updated_at=now() where user_id=$1`, acct, axp+gxp, streak, longest, last, bb)
+	db.Exec(c, `delete from users where id=$1`, guest)
+	c.JSON(200, gin.H{"ok": true, "merged": true})
 }
 
 func leaderboardHandler(c *gin.Context) {

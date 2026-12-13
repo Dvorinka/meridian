@@ -38,7 +38,7 @@ async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
 export interface ServerChallenge { id: string; game: ModeId; payload: Record<string, unknown> }
 export interface SessionStart { session_id: string; game: ModeId; mode: string; date: string; challenges: ServerChallenge[] }
 export interface ScoredAnswer { round: number; score: number; reveal: Record<string, unknown> }
-export interface ApiProfile { xp: number; streak: number; longest_streak: number; last_daily_date: string | null; best: Record<string, number> }
+export interface ApiProfile { xp: number; streak: number; longest_streak: number; last_daily_date: string | null; best: Record<string, number>; email?: string; name?: string }
 export interface LeaderboardEntry { rank: number; name: string; score: number }
 
 export const createSession = (game: ModeId, mode: "daily" | "practice", date?: string) =>
@@ -48,6 +48,13 @@ export const submitAnswer = (sessionId: string, a: Answer) =>
 export const finishSession = (sessionId: string) =>
   apiFetch<{ total: number; game: ModeId; mode: string }>(`/api/sessions/${sessionId}/finish`, { method: "POST" });
 export const fetchProfile = () => apiFetch<ApiProfile>("/api/profile");
+export const registerAccount = (email: string, password: string, name: string) =>
+  apiFetch<{ user_id: string }>("/api/auth/register", { method: "POST", body: JSON.stringify({ email, password, name }) });
+export const loginAccount = (email: string, password: string) =>
+  apiFetch<{ user_id: string }>("/api/auth/login", { method: "POST", body: JSON.stringify({ email, password }) });
+export const logoutAccount = () => apiFetch<{ ok: boolean }>("/api/auth/logout", { method: "POST", body: "{}" });
+/** Fold the local guest token's server history into the cookie account (no-op when not logged in). */
+export const mergeGuest = () => apiFetch<{ ok: boolean; merged: boolean }>("/api/auth/merge", { method: "POST", body: "{}" });
 export const fetchLeaderboard = (mode?: ModeId) =>
   apiFetch<LeaderboardEntry[]>(`/api/leaderboard?scope=daily${mode ? `&mode=${mode}` : ""}`);
 export const createRoom = (game: ModeId, rounds?: number) =>
