@@ -1,4 +1,4 @@
-# Handoff state (updated 2026-12-13, slices 1-2 done on branch meridian-loop-1)
+# Handoff state (updated 2026-12-13, slices 1-3 done on branch meridian-loop-1)
 
 ## Done and verified
 - Frontend foundation (React 19/Vite/TS/Tailwind v4): all 4 modes playable locally, guest profile in localStorage, ORBIT views satellite/night/street. Tests 7/7, build clean.
@@ -9,9 +9,10 @@
 
 - Slice 2 DONE (multiplayer UI): homepage "Play with friends" card (mode picker, create room -> 6-letter code, join by code) when `VITE_API_URL` set; `src/games/Room.tsx` WS screen (lobby roster, host start/next, per-mode single-round widgets incl. `OrbitSingle`, waiting counts, reveal with per-player scores + distribution bars, final standings). Server tweaks in `server/rooms.go`: welcome unicast (user_id/name/is_host), lobby players as {id,name}, reveal results carry user_id, room rounds use publicChallenge (orbit clue coords present). Verified: 2-player WS smoke (create/join/start/submit/reveal/next/final), headless-Chrome solo room through all 5 rounds to final standings. Note: standings keyed by user_id server-side; UI maps ids via roster/results.
 
+- Slice 3 DONE (admin UI): header "Admin" (API mode only) -> `src/games/Admin.tsx`: token gate (sessionStorage `meridian-admin-token`, X-Admin-Token), challenge list grouped by mode with status, JSON payload/answer-key editors, status patch, create-challenge form, publish-daily by date. Server: admin list now returns challenge `status`. Verified: 401 on wrong token, list/editor/publish in headless Chrome, create+archive round-trip via API.
+
 ## Remaining (next slices, in order)
-1. Admin UI: token-gated challenge list/edit/publish page (backend endpoints exist).
-2. Accounts UI: register/login forms, guest merge.
+1. Accounts UI: register/login forms, guest merge.
 3. Content depth: more challenges per mode (need >=20 orbit for variety), ORIGIN map-based country picking (currently select), majority real distributions accumulation job.
 4. Polish: OpenAPI spec from routes, rate limiting, imagery licensing review, SEO/analytics, prod deploy (Ployz/Dokploy + Cloudflare).
 

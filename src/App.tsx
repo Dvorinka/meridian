@@ -8,8 +8,9 @@ import type { ApiProfile, LeaderboardEntry } from "./api";
 const Orbit = lazy(() => import("./games/Orbit"));
 import { MajorityGame, OriginGame, ScaleGame } from "./games/SimpleModes";
 import Room from "./games/Room";
+import Admin from "./games/Admin";
 
-type Screen = { name: "home" } | { name: "play"; mode: ModeId; daily: boolean; sessionId?: string; remote?: Challenge[] } | { name: "room"; code: string; mode: ModeId; isHost?: boolean } | { name: "result"; mode: ModeId; daily: boolean; total: number; rounds: { label: string; score: number }[] };
+type Screen = { name: "home" } | { name: "play"; mode: ModeId; daily: boolean; sessionId?: string; remote?: Challenge[] } | { name: "room"; code: string; mode: ModeId; isHost?: boolean } | { name: "admin" } | { name: "result"; mode: ModeId; daily: boolean; total: number; rounds: { label: string; score: number }[] };
 interface Profile { xp: number; streak: number; lastDay: string; dailyDone: Record<string, number>; best: Record<string, number> }
 const KEY = "meridian-profile-v1";
 const load = (): Profile => { try { return JSON.parse(localStorage.getItem(KEY) ?? "") as Profile; } catch { return { xp: 0, streak: 0, lastDay: "", dailyDone: {}, best: {} }; } };
@@ -126,6 +127,7 @@ export default function App() {
             {(["Discover", "Estimate", "Think"] as const).map((n) => (
               <button key={n} className="hidden rounded-full px-3 py-1.5 hover:bg-[var(--panel)] sm:block" onClick={() => setScreen({ name: "home" })}>{n}</button>))}
             <button className="rounded-full px-3 py-1.5 hover:bg-[var(--panel)]" onClick={() => setScreen({ name: "home" })}>Profile</button>
+            {apiEnabled && <button className="rounded-full px-3 py-1.5 hover:bg-[var(--panel)]" onClick={() => setScreen({ name: "admin" })} data-testid="nav-admin">Admin</button>}
             <button className="chipbtn" onClick={() => setDark(!dark)} aria-label="Toggle theme">{dark ? "Light" : "Dark"}</button>
           </nav>
         </div>
@@ -196,6 +198,7 @@ export default function App() {
 
       {screen.name === "play" && gameEl(screen)}
       {screen.name === "room" && <Room code={screen.code} game={screen.mode} isHost={screen.isHost} onExit={() => setScreen({ name: "home" })} />}
+      {screen.name === "admin" && <Admin />}
 
       {screen.name === "result" && (
         <main className="mx-auto w-full max-w-2xl px-4 pb-16 pt-10 sm:px-6" data-testid="result-screen">

@@ -54,6 +54,18 @@ export const createRoom = (game: ModeId, rounds?: number) =>
   apiFetch<{ code: string; game: ModeId }>("/api/rooms", { method: "POST", body: JSON.stringify({ game, rounds }) });
 export const joinRoom = (code: string) =>
   apiFetch<{ code: string; players: number }>(`/api/rooms/${code.toUpperCase()}/join`, { method: "POST", body: "{}" });
+export interface AdminChallenge { id: string; game: ModeId; status?: string; payload: Record<string, unknown>; answer_key?: Record<string, unknown> }
+async function adminFetch<T>(token: string, path: string, init?: RequestInit): Promise<T> {
+  const res = await fetch(`${API_URL}${path}`, { ...init, credentials: "include", headers: { "Content-Type": "application/json", "X-Admin-Token": token, ...(init?.headers ?? {}) } });
+  if (!res.ok) throw new Error(`${path} -> ${res.status}`);
+  return res.json() as Promise<T>;
+}
+export const adminListChallenges = (t: string) => adminFetch<AdminChallenge[]>(t, "/api/admin/challenges");
+export const adminCreateChallenge = (t: string, ch: AdminChallenge) => adminFetch<AdminChallenge>(t, "/api/admin/challenges", { method: "POST", body: JSON.stringify(ch) });
+export const adminPatchChallenge = (t: string, id: string, patch: { status?: string; payload?: unknown; answer_key?: unknown }) =>
+  adminFetch<{ ok: boolean }>(t, `/api/admin/challenges/${encodeURIComponent(id)}`, { method: "PATCH", body: JSON.stringify(patch) });
+export const adminPublishDaily = (t: string, date: string) => adminFetch<{ date: string; published: boolean }>(t, "/api/admin/daily/publish", { method: "POST", body: JSON.stringify({ date }) });
+
 /** coder/websocket room endpoint authenticates via ?token=<guest token>. */
 export const roomWsUrl = (code: string) =>
   `${API_URL.replace(/^http/, "ws")}/ws/rooms/${code.toUpperCase()}?token=${encodeURIComponent(guestToken())}`;

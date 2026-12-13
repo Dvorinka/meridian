@@ -36,6 +36,7 @@ type CountryRef struct {
 type Challenge struct {
 	ID        string          `json:"id"`
 	GameID    string          `json:"game"`
+	Status    string          `json:"status,omitempty"`
 	Payload   json.RawMessage `json:"payload"`
 	AnswerKey json.RawMessage `json:"answer_key,omitempty"`
 }
@@ -524,12 +525,12 @@ func adminAuth() gin.HandlerFunc {
 	}
 }
 func listChallenges(c *gin.Context) {
-	rows, _ := db.Query(c, `select id,game_id,payload,answer_key from challenges order by game_id,id`)
+	rows, _ := db.Query(c, `select id,game_id,status,payload,answer_key from challenges order by game_id,id`)
 	defer rows.Close()
 	out := []Challenge{}
 	for rows.Next() {
 		var ch Challenge
-		rows.Scan(&ch.ID, &ch.GameID, &ch.Payload, &ch.AnswerKey)
+		rows.Scan(&ch.ID, &ch.GameID, &ch.Status, &ch.Payload, &ch.AnswerKey)
 		out = append(out, ch)
 	}
 	c.JSON(200, out)
