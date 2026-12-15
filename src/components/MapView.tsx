@@ -74,6 +74,10 @@ export default function MapView({ view, center, zoom, pins = [], line, interacti
       el.className = "meridian-pin"; el.style.background = p.color;
       markersRef.current.push(new maplibregl.Marker({ element: el }).setLngLat([p.at.lng, p.at.lat]).addTo(map));
     }
+    if (line) {
+      const b = new maplibregl.LngLatBounds([line[0].lng, line[0].lat], [line[1].lng, line[1].lat]);
+      map.fitBounds(b, { padding: 48, maxZoom: 6, duration: 0 });
+    }
     const src = "reveal-line";
     const existing = map.getSource(src) as maplibregl.GeoJSONSource | undefined;
     const data = line ? { type: "Feature" as const, geometry: { type: "LineString" as const, coordinates: line.map((p) => [p.lng, p.lat]) }, properties: {} } : null;

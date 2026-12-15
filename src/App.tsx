@@ -16,6 +16,37 @@ interface Profile { xp: number; streak: number; lastDay: string; dailyDone: Reco
 const KEY = "meridian-profile-v1";
 const load = (): Profile => { try { return JSON.parse(localStorage.getItem(KEY) ?? "") as Profile; } catch { return { xp: 0, streak: 0, lastDay: "", dailyDone: {}, best: {} }; } };
 
+/** Decorative per-mode motif. currentColor inherits the card accent class. */
+function Motif({ mode }: { mode: ModeId }) {
+  const common = "h-11 w-full opacity-70";
+  if (mode === "orbit") return (
+    <svg className={common} viewBox="0 0 320 44" fill="none" preserveAspectRatio="none" aria-hidden>
+      <circle cx="42" cy="22" r="16" stroke="currentColor" strokeWidth="1.5" opacity=".45" />
+      <circle cx="42" cy="22" r="9" stroke="currentColor" strokeWidth="1.5" opacity=".7" />
+      <path d="M42 2v8M42 34v8M22 22h8M54 22h8" stroke="currentColor" strokeWidth="1.5" />
+      <circle cx="42" cy="22" r="2.5" fill="currentColor" />
+      <path d="M90 30c40-18 70 6 110-4s60-10 90 2" stroke="currentColor" strokeWidth="1.5" strokeDasharray="3 5" opacity=".6" />
+      <circle cx="290" cy="28" r="3" fill="currentColor" opacity=".8" />
+    </svg>);
+  if (mode === "origin") return (
+    <svg className={common} viewBox="0 0 320 44" fill="none" preserveAspectRatio="none" aria-hidden>
+      <path d="M16 34c60-26 110 8 170-10 44-13 80-6 118 4" stroke="currentColor" strokeWidth="1.5" strokeDasharray="3 4" opacity=".6" />
+      <path d="M292 6c6 0 10 4 10 10 0 7-10 16-10 16s-10-9-10-16c0-6 4-10 10-10Z" stroke="currentColor" strokeWidth="1.5" fill="currentColor" fillOpacity=".15" />
+      <circle cx="292" cy="16" r="3" fill="currentColor" />
+      <circle cx="36" cy="30" r="3" fill="currentColor" opacity=".7" />
+    </svg>);
+  if (mode === "scale") return (
+    <svg className={common} viewBox="0 0 320 44" fill="none" preserveAspectRatio="none" aria-hidden>
+      {[14, 26, 20, 34, 28, 40].map((h, k) => <rect key={k} x={36 + k * 48} y={42 - h} width="22" height={h} rx="3" fill="currentColor" opacity={0.3 + k * 0.12} />)}
+      <path d="M24 42h280" stroke="currentColor" strokeWidth="1.5" opacity=".5" />
+    </svg>);
+  return (
+    <svg className={common} viewBox="0 0 320 44" fill="none" preserveAspectRatio="none" aria-hidden>
+      {[15, 11, 7].map((h, k) => <rect key={k} x="24" y={6 + k * 13} width={230 - k * 62} height={h - 3} rx="3" fill="currentColor" opacity={0.85 - k * 0.22} />)}
+      <circle cx="292" cy="20" r="11" stroke="currentColor" strokeWidth="1.5" opacity=".5" />
+    </svg>);
+}
+
 const CARDS: { mode: ModeId; title: string; cat: string; accent: string; blurb: string; detail: string }[] = [
   { mode: "orbit", title: "Orbit", cat: "DISCOVER", accent: "accent-orbit", blurb: "Read a place from satellite, night-lights or street imagery. Drop a pin. How close were you?", detail: "Satellite · Night lights · Streets" },
   { mode: "origin", title: "Origin", cat: "DISCOVER", accent: "accent-origin", blurb: "Where does it actually come from? Domestication, invention and production are not the same answer.", detail: "Food · Animals · Inventions · Materials" },
@@ -112,6 +143,11 @@ export default function App() {
     return <MajorityGame key="m" items={pick(daily ? dailySets.majority : practiseSets.majority)} daily={daily} onFinish={done} scorer={scorer} />;
   };
 
+  const goSection = (mode: ModeId) => {
+    const scroll = () => document.getElementById(`card-${mode}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (screen.name !== "home") { setScreen({ name: "home" }); setTimeout(scroll, 60); } else scroll();
+  };
+
   const dailyTotal = (["orbit", "origin", "scale", "majority"] as ModeId[]).reduce((s, m) => s + (profile.dailyDone[`${m}:${today}`] ?? 0), 0);
   const dailyDoneCount = (["orbit", "origin", "scale", "majority"] as ModeId[]).filter((m) => `${m}:${today}` in profile.dailyDone).length;
   const dateLabel = new Date().toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
@@ -125,8 +161,8 @@ export default function App() {
             <span className="block text-[10px] tracking-[0.3em] text-[var(--muted)]">FOUR GAMES. EVERY DAY.</span>
           </button>
           <nav className="ml-auto flex items-center gap-1 text-sm" aria-label="Main">
-            {(["Discover", "Estimate", "Think"] as const).map((n) => (
-              <button key={n} className="hidden rounded-full px-3 py-1.5 hover:bg-[var(--panel)] sm:block" onClick={() => setScreen({ name: "home" })}>{n}</button>))}
+            {([["Discover", "orbit"], ["Estimate", "scale"], ["Think", "majority"]] as const).map(([n, m]) => (
+              <button key={n} className="hidden rounded-full px-3 py-1.5 hover:bg-[var(--panel)] sm:block" onClick={() => goSection(m)}>{n}</button>))}
             <button className="rounded-full px-3 py-1.5 hover:bg-[var(--panel)]" onClick={() => setScreen(apiEnabled ? { name: "account" } : { name: "home" })} data-testid="nav-account">{apiProfile?.email && !apiProfile.email.startsWith("guest:") ? apiProfile.name || "Account" : "Profile"}</button>
             {apiEnabled && <button className="rounded-full px-3 py-1.5 hover:bg-[var(--panel)]" onClick={() => setScreen({ name: "admin" })} data-testid="nav-admin">Admin</button>}
             <button className="chipbtn" onClick={() => setDark(!dark)} aria-label="Toggle theme">{dark ? "Light" : "Dark"}</button>
@@ -141,18 +177,19 @@ export default function App() {
           <p className="mt-4 max-w-xl text-[var(--muted)]">Short daily games in geography, origins, numbers and thinking like everyone else. Two to five minutes each. No account needed to play today.</p>
 
           <div className="mt-8 grid gap-3 sm:grid-cols-3">
-            <div className="card p-5"><p className="text-xs tracking-[0.2em] text-[var(--muted)]">TODAY</p><p className="mt-1 text-3xl font-bold">{dailyTotal.toLocaleString()} <span className="text-base font-medium text-[var(--muted)]">/ 22,000</span></p><p className="text-sm text-[var(--muted)]">{dailyDoneCount} of 4 daily sets complete</p></div>
-            <div className="card p-5"><p className="text-xs tracking-[0.2em] text-[var(--muted)]">STREAK</p><p className="mt-1 text-3xl font-bold">{apiProfile?.streak ?? profile.streak} day{(apiProfile?.streak ?? profile.streak) === 1 ? "" : "s"}</p><p className="text-sm text-[var(--muted)]">Finish any daily set to keep it alive</p></div>
-            <div className="card p-5"><p className="text-xs tracking-[0.2em] text-[var(--muted)]">{apiProfile?.email && !apiProfile.email.startsWith("guest:") ? "LEVEL PROGRESS" : apiProfile ? "LEVEL PROGRESS (SERVER GUEST)" : "LEVEL PROGRESS (LOCAL GUEST)"}</p><p className="mt-1 text-3xl font-bold">{apiProfile?.xp ?? profile.xp} XP</p><p className="text-sm text-[var(--muted)]">{apiProfile ? `Best this week saved server-side${apiProfile.best.orbit ? ` · Orbit ${apiProfile.best.orbit.toLocaleString()}` : ""}` : "Set VITE_API_URL to sync profile to the server"}</p></div>
+            <div className="card p-5"><p className="text-xs tracking-[0.2em] text-[var(--muted)]">TODAY</p><p className="mt-1 text-3xl font-bold"><span className="tnum">{dailyTotal.toLocaleString()}</span> <span className="text-base font-medium text-[var(--muted)]">/ 22,000</span></p><div className="mt-3 h-1.5 rounded-full bg-black/10 dark:bg-white/15" role="img" aria-label={`${dailyDoneCount} of 4 daily sets complete`}><div className="h-full rounded-full bg-emerald-500 transition-all" style={{ width: `${(dailyDoneCount / 4) * 100}%` }} /></div><p className="mt-2 text-sm text-[var(--muted)]">{dailyDoneCount} of 4 daily sets complete</p></div>
+            <div className="card p-5"><p className="text-xs tracking-[0.2em] text-[var(--muted)]">STREAK</p><p className="mt-1 text-3xl font-bold"><span className="tnum">{apiProfile?.streak ?? profile.streak}</span> day{(apiProfile?.streak ?? profile.streak) === 1 ? "" : "s"}</p><p className="mt-3 text-sm text-[var(--muted)]">Finish any daily set to keep it alive</p></div>
+            <div className="card p-5"><p className="text-xs tracking-[0.2em] text-[var(--muted)]">{apiProfile?.email && !apiProfile.email.startsWith("guest:") ? "LEVEL PROGRESS" : apiProfile ? "LEVEL PROGRESS (SERVER GUEST)" : "LEVEL PROGRESS (LOCAL GUEST)"}</p><p className="mt-1 text-3xl font-bold"><span className="tnum">{apiProfile?.xp ?? profile.xp}</span> XP</p><p className="mt-3 text-sm text-[var(--muted)]">{apiProfile ? `Best this week saved server-side${apiProfile.best.orbit ? ` · Orbit ${apiProfile.best.orbit.toLocaleString()}` : ""}` : "Set VITE_API_URL to sync profile to the server"}</p></div>
           </div>
 
           <div className="mt-10 grid gap-4 sm:grid-cols-2">
             {CARDS.map((c) => {
               const doneToday = profile.dailyDone[`${c.mode}:${today}`];
               return (
-                <article key={c.mode} className="card p-6">
-                  <div className="flex items-center gap-2"><span className="text-[11px] font-bold tracking-[0.2em] text-[var(--muted)]">{c.cat}</span><span className={`chip ${c.accent}`}>{c.title.toUpperCase()}</span>
-                    {doneToday !== undefined && <span className="ml-auto text-sm font-semibold text-emerald-600 dark:text-emerald-400">{doneToday.toLocaleString()} today</span>}</div>
+                <article key={c.mode} id={`card-${c.mode}`} className="card scroll-mt-24 p-6">
+                  <div className={c.accent}><Motif mode={c.mode} /></div>
+                  <div className="mt-2 flex items-center gap-2"><span className="text-[11px] font-bold tracking-[0.2em] text-[var(--muted)]">{c.cat}</span><span className={`chip ${c.accent}`}>{c.title.toUpperCase()}</span>
+                    {doneToday !== undefined && <span className="tnum ml-auto text-sm font-semibold text-emerald-600 dark:text-emerald-400">{doneToday.toLocaleString()} today</span>}</div>
                   <h2 className="mt-3 text-2xl font-semibold tracking-tight">{c.title}</h2>
                   <p className="mt-1 min-h-12 text-[var(--muted)]">{c.blurb}</p>
                   <p className="text-xs text-[var(--muted)]">{c.detail} - {DAILY_ROUNDS[c.mode]} rounds daily</p>
@@ -190,7 +227,7 @@ export default function App() {
           <section className="card mt-8 p-6" data-testid="leaderboard">
             <h2 className="text-lg font-semibold">Today&apos;s leaderboard</h2>
             {leaderboard ? (
-              leaderboard.length ? <ol className="mt-3 divide-y divide-[var(--line)] text-sm">{leaderboard.slice(0, 5).map((e) => <li key={e.rank} className="flex justify-between py-2"><span className="text-[var(--muted)]">#{e.rank} {e.name}</span><strong>{e.score.toLocaleString()}</strong></li>)}</ol>
+              leaderboard.length ? <ol className="mt-3 divide-y divide-[var(--line)] text-sm">{leaderboard.slice(0, 5).map((e) => <li key={e.rank} className="flex justify-between py-2"><span className="text-[var(--muted)]">#{e.rank} {e.name}</span><strong className="tnum">{e.score.toLocaleString()}</strong></li>)}</ol>
                 : <p className="mt-1 text-sm text-[var(--muted)]">No finished daily sessions yet today.</p>
             ) : <p className="mt-1 max-w-2xl text-sm text-[var(--muted)]">{apiEnabled ? "Leaderboard unavailable right now - local play still works." : "Set VITE_API_URL (see .env.example) for server-scored play and live leaderboards. Multiplayer rooms arrive in the next slice."}</p>}
           </section>
@@ -205,9 +242,17 @@ export default function App() {
       {screen.name === "result" && (
         <main className="mx-auto w-full max-w-2xl px-4 pb-16 pt-10 sm:px-6" data-testid="result-screen">
           <span className="chip accent-orbit">{screen.daily ? "DAILY COMPLETE" : "PRACTICE COMPLETE"}</span>
-          <h1 className="mt-3 text-4xl font-semibold tracking-tight">{screen.mode[0].toUpperCase() + screen.mode.slice(1)}: {screen.total.toLocaleString()} <span className="text-lg text-[var(--muted)]">/ {DAILY_ROUNDS[screen.mode] * 1000}</span></h1>
-          <ul className="mt-6 divide-y divide-[var(--line)]">
-            {screen.rounds.map((r, i) => <li key={i} className="flex justify-between py-3"><span className="text-[var(--muted)]">{r.label}</span><strong>{r.score.toLocaleString()}</strong></li>)}
+          <h1 className="mt-3 text-4xl font-semibold tracking-tight">{screen.mode[0].toUpperCase() + screen.mode.slice(1)}: <span className="tnum">{screen.total.toLocaleString()}</span> <span className="text-lg text-[var(--muted)]">/ {DAILY_ROUNDS[screen.mode] * 1000}</span></h1>
+          <div className="mt-4 h-2.5 rounded-full bg-black/10 dark:bg-white/15" role="img" aria-label={`Total score ${screen.total} of ${DAILY_ROUNDS[screen.mode] * 1000}`}>
+            <div className="h-full rounded-full transition-all" style={{ width: `${Math.min(100, (screen.total / (DAILY_ROUNDS[screen.mode] * 1000)) * 100)}%`, background: `var(--c-${screen.mode})` }} />
+          </div>
+          <ul className="mt-6 space-y-3">
+            {screen.rounds.map((r, i) => (
+              <li key={i} className="flex items-center gap-3">
+                <span className="w-48 shrink-0 truncate text-sm text-[var(--muted)] sm:w-64">{r.label}</span>
+                <span className="h-2 flex-1 rounded-full bg-black/15 dark:bg-white/20"><span className="block h-full rounded-full" style={{ width: `${r.score / 10}%`, background: `var(--c-${screen.mode})` }} /></span>
+                <strong className="tnum w-14 shrink-0 text-right">{r.score.toLocaleString()}</strong>
+              </li>))}
           </ul>
           <div className="mt-8 flex flex-wrap gap-2">
             <button className="btn-primary" onClick={() => setScreen({ name: "home" })}>Back home</button>

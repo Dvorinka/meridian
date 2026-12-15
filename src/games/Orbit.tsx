@@ -82,7 +82,7 @@ export default function Orbit({ challenges, daily, onFinish, scorer }: Props) {
           {hint && <p className="mt-3 rounded-xl bg-[var(--panel)] px-4 py-3 text-sm">Continent: <strong>{c.continent}</strong>. Note: using a hint caps this round at 800 points.</p>}
         </div>
       </div>
-      <div className="mt-6 flex flex-wrap items-center gap-3">
+      <div className="actionbar mt-6 flex flex-wrap items-center gap-3">
         {!revealed && !hint && <button className="btn-ghost" onClick={() => setHint(true)}>Reveal continent hint</button>}
         {!revealed
           ? <button className="btn-primary ml-auto" disabled={!guess || busy} onClick={() => void submit()} data-testid="orbit-submit">{busy ? "Scoring…" : "Submit guess"}</button>
@@ -92,7 +92,7 @@ export default function Orbit({ challenges, daily, onFinish, scorer }: Props) {
               <button className="btn-primary ml-auto" onClick={next} data-testid="orbit-next">{i + 1 >= challenges.length ? "See results" : "Next round"}</button>
             </>}
       </div>
-      <div className="mt-6 flex gap-1.5" aria-hidden>{challenges.map((_, k) => <span key={k} className={`h-1.5 flex-1 rounded ${k < results.length ? "bg-emerald-500" : k === i ? "bg-[var(--accent)]" : "bg-black/15 dark:bg-white/15"}`} />)}</div>
+      <div className="mt-6 flex gap-1.5" aria-hidden>{challenges.map((_, k) => <span key={k} className={`h-1.5 flex-1 rounded ${k < results.length ? "bg-emerald-500" : k === i ? "bg-[var(--accent)]" : "bg-black/25 dark:bg-white/25"}`} />)}</div>
     </section>
   );
 }

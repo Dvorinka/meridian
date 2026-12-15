@@ -28,8 +28,10 @@ export default function Room({ code, game, isHost: initialIsHost, onExit }: Prop
   const [error, setError] = useState("");
 
   useEffect(() => {
+    let intentional = false;
     const ws = new WebSocket(roomWsUrl(code));
     wsRef.current = ws;
+    ws.onopen = () => { if (!intentional) setError(""); };
     ws.onmessage = (e) => {
       let m: Record<string, unknown>;
       try { m = JSON.parse(String(e.data)); } catch { return; }
@@ -48,9 +50,9 @@ export default function Room({ code, game, isHost: initialIsHost, onExit }: Prop
         case "final": setFinal(m.scores as Record<string, number>); setPhase("final"); break;
       }
     };
-    ws.onerror = () => setError("Room connection failed - is the API running?");
-    ws.onclose = () => { if (phase !== "final") setError((v) => v || "Disconnected from room."); };
-    return () => { ws.close(); };
+    ws.onerror = () => { if (!intentional) setError("Room connection failed - is the API running?"); };
+    ws.onclose = () => { if (!intentional && phase !== "final") setError((v) => v || "Disconnected from room."); };
+    return () => { intentional = true; ws.close(); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [code]);
 
@@ -167,7 +169,7 @@ function RevealDetail({ game, reveal, challenge }: { game: ModeId; reveal: Recor
     const dist = (reveal.distribution as { canonical: string; share: number }[] | undefined) ?? [];
     const top = Math.max(...dist.map((d) => d.share), 0.01);
     return <div className="mt-3 space-y-2">{[...dist].sort((a, b) => b.share - a.share).map((d) => (
-      <div key={d.canonical} className="flex items-center gap-3 text-sm"><span className="w-28 shrink-0 truncate">{d.canonical}</span><span className="h-3 rounded bg-[var(--accent)]" style={{ width: `${Math.max(3, (d.share / top) * 100)}%` }} /><span>{Math.round(d.share * 100)}%</span></div>
+      <div key={d.canonical} className="flex items-center gap-3 text-sm"><span className="w-28 shrink-0 truncate">{d.canonical}</span><span className="h-3 rounded" style={{ width: `${Math.max(3, (d.share / top) * 100)}%`, maxWidth: "55%", background: "var(--c-majority)" }} /><span className="tnum">{Math.round(d.share * 100)}%</span></div>
     ))}</div>;
   }
   if (game === "orbit") return <p className="mt-2 text-lg"><strong>{String(reveal.name ?? "")}</strong> - {fmtKm(Number(reveal.distanceKm ?? 0))} away. <span className="text-sm text-[var(--muted)]">{String(reveal.blurb ?? "")}</span></p>;

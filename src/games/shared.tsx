@@ -13,5 +13,5 @@ export function Shell({ kicker, title, accent, children }: { kicker: string; tit
 }
 
 export function Progress({ done, total }: { done: number; total: number }) {
-  return <div className="mt-6 flex gap-1.5" aria-hidden>{Array.from({ length: total }, (_, k) => <span key={k} className={`h-1.5 flex-1 rounded ${k < done ? "bg-emerald-500" : "bg-black/15 dark:bg-white/15"}`} />)}</div>;
+  return <div className="mt-6 flex gap-1.5" aria-hidden>{Array.from({ length: total }, (_, k) => <span key={k} className={`h-1.5 flex-1 rounded ${k < done - 0.5 ? "bg-emerald-500" : k === done - 1 || k === done ? "bg-[var(--accent)]" : "bg-black/25 dark:bg-white/25"}`} />)}</div>;
 }

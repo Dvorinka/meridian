@@ -1,6 +1,6 @@
 import { Suspense, lazy, useState } from "react";
 import { COUNTRIES } from "../content";
-import { haversineKm, scoreChallenge } from "../engine/scoring";
+import { haversineKm, normalizeAnswer, scoreChallenge } from "../engine/scoring";
 import type { LatLng } from "../engine/types";
 const MapView = lazy(() => import("../components/MapView"));
 import type { Answer, MajorityChallenge, OriginChallenge, ScaleChallenge } from "../engine/types";
@@ -19,6 +19,28 @@ function useRounds<T extends { id: string }>(items: T[], onFinish: Done) {
     else { setRes(done); setI(i + 1); }
   };
   return { i, advance, c: items[i] };
+}
+
+/** Log-scale track showing guess vs correct answer. Handles zero/negative guesses by pinning them to the low end. */
+function ScaleViz({ guess, answer, unit }: { guess: number; answer: number; unit: string }) {
+  const lo = Math.log10(Math.max(Math.min(guess > 0 ? guess : answer, answer) / 10, 1e-9));
+  const hi = Math.log10(Math.max(guess, answer) * 10);
+  const pos = (v: number) => `${Math.min(100, Math.max(0, ((Math.log10(Math.max(v, 10 ** lo)) - lo) / (hi - lo)) * 100))}%`;
+  const err = answer !== 0 ? Math.abs(guess - answer) / Math.abs(answer) * 100 : Math.abs(guess);
+  return (
+    <div className="mt-5" data-testid="scale-viz">
+      <div className="relative h-2.5 rounded-full bg-black/20 dark:bg-white/30">
+        <span className="absolute top-1/2 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[var(--panel)] bg-[var(--muted)]" style={{ left: pos(guess) }} title={`Your estimate: ${guess.toLocaleString()} ${unit}`} />
+        <span className="absolute top-1/2 h-5 w-5 -translate-x-1/2 -translate-y-1/2 rotate-45 rounded-[4px] border-2 border-[var(--panel)] bg-[var(--c-scale)]" style={{ left: pos(answer) }} title={`Correct: ${answer.toLocaleString()} ${unit}`} />
+      </div>
+      <p className="mt-2 text-center text-xs text-[var(--muted)]">
+        <span className="mr-1 inline-block h-2.5 w-2.5 rotate-45 rounded-[3px] bg-[var(--c-scale)] align-middle" /> Correct: <strong className="text-[var(--ink)]">{answer.toLocaleString()} {unit}</strong>
+        <span className="mx-3">·</span>
+        <span className="mr-1 inline-block h-2.5 w-2.5 rounded-full bg-[var(--muted)] align-middle" /> You: <strong className="text-[var(--ink)]">{guess.toLocaleString()} {unit}</strong>
+        <span className="tnum mx-3">·</span><span className="tnum">{err.toFixed(1)}% error</span>
+      </p>
+    </div>
+  );
 }
 
 export function ScaleGame({ items, daily, onFinish, scorer }: { items: ScaleChallenge[] } & GameProps) {
@@ -41,7 +63,10 @@ export function ScaleGame({ items, daily, onFinish, scorer }: { items: ScaleChal
         {!revealed ? <button className="btn-primary" disabled={!val || busy} data-testid="scale-submit">{busy ? "Scoring…" : "Submit estimate"}</button>
           : <button type="button" className="btn-primary" onClick={next}>{i + 1 >= items.length ? "See results" : "Next question"}</button>}
       </form>
-      {revealed && <p className="mt-5 text-lg">Correct: <strong>{(answer ?? c.answer).toLocaleString()} {c.unit}</strong> ({c.year}). You scored <span className="score-big">{score}</span> / 1000.</p>}
+      {revealed && <>
+        <p className="mt-5 text-lg">Correct: <strong>{(answer ?? c.answer).toLocaleString()} {c.unit}</strong> ({c.year}). You scored <span className="score-big">{score}</span> / 1000.</p>
+        <ScaleViz guess={Number(val.replace(",", ".")) || 0} answer={answer ?? c.answer} unit={c.unit} />
+      </>}
       <Progress done={i + (revealed ? 1 : 0)} total={items.length} />
     </Shell>
   );
@@ -77,6 +102,7 @@ export function OriginGame({ items, daily, onFinish, scorer }: { items: OriginCh
           <MapView view="street" center={pin ?? { lat: 20, lng: 0 }} zoom={pin ? 3 : 1} pins={pin ? [{ at: pin, color: "#0f766e", id: "origin-pin" }] : []} interactivePin={!revealed} onPin={pickFromMap} testId="origin-map" className="h-[280px] w-full" />
         </Suspense>
       </div>
+      {pin && !revealed && <p className="mt-2 text-sm text-[var(--muted)]">Pin at {pin.lat.toFixed(1)}, {pin.lng.toFixed(1)} - nearest listed country: <strong className="text-[var(--ink)]">{countryMap.get(code)?.name ?? "—"}</strong>. Adjust with the selector if needed.</p>}
       <div className="mt-4 flex flex-wrap gap-2">
         <select className="input" value={code} disabled={revealed} onChange={(e) => setCode(e.target.value)} data-testid="origin-select" aria-label="Country of origin">
           <option value="">Choose a country…</option>
@@ -103,6 +129,11 @@ export function MajorityGame({ items, daily, onFinish, scorer }: { items: Majori
   };
   const shown = dist.length ? dist : c.answers;
   const maxShare = Math.max(...shown.map((a) => a.share), 0.01);
+  const mineNorm = normalizeAnswer(val);
+  const isMine = (canonical: string) => {
+    const local = c.answers.find((a) => a.canonical === canonical);
+    return normalizeAnswer(canonical) === mineNorm || (local?.aliases.some((al) => normalizeAnswer(al) === mineNorm) ?? false);
+  };
   return (
     <Shell kicker={`${daily ? "DAILY" : "PRACTICE"} MAJORITY - ${c.variant.toUpperCase()}`} accent="accent-majority" title={c.prompt}>
       <p className="mt-2 text-sm text-[var(--muted)]">{c.variant === "majority" ? "Aim for the answer most people give." : "Aim for a valid answer few people give."} One answer, no peeking at anyone else's.</p>
@@ -115,14 +146,14 @@ export function MajorityGame({ items, daily, onFinish, scorer }: { items: Majori
         <p className="mt-5 text-lg"><span className="score-big">{score}</span> / 1000. {detail}</p>
         <div className="mt-4 space-y-2">
           {[...shown].sort((a, b) => b.share - a.share).map((a) => (
-            <div key={a.canonical} className="flex items-center gap-3 text-sm">
-              <span className="w-28 shrink-0 truncate">{a.canonical}</span>
-              <span className="h-3 rounded bg-[var(--accent)]" style={{ width: `${Math.max(3, (a.share / maxShare) * 100)}%`, opacity: 0.35 + (a.share / maxShare) * 0.65 }} />
-              <span className="text-[var(--muted)]">{Math.round(a.share * 100)}%</span>
+            <div key={a.canonical} className={`flex items-center gap-3 text-sm ${isMine(a.canonical) ? "font-bold" : ""}`}>
+              <span className="w-32 shrink-0 truncate">{a.canonical}{isMine(a.canonical) ? " · you" : ""}</span>
+              <span className="h-3 rounded" style={{ width: `${Math.max(3, (a.share / maxShare) * 100)}%`, maxWidth: "55%", background: "var(--c-majority)", opacity: isMine(a.canonical) ? 1 : 0.35 + (a.share / maxShare) * 0.5 }} />
+              <span className="tnum text-[var(--muted)]">{Math.round(a.share * 100)}%</span>
             </div>
           ))}
         </div>
-        <p className="mt-2 text-xs text-[var(--muted)]">Seeded respondent distribution for this prototype round. Global distributions accumulate from real play in Phase 3.</p>
+        <p className="mt-2 text-xs text-[var(--muted)]">Seeded respondent baseline. Every submitted answer also counts toward the live global distribution on the server.</p>
       </>}
       <Progress done={i + (revealed ? 1 : 0)} total={items.length} />
     </Shell>
