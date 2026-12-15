@@ -1,6 +1,8 @@
-import { useState } from "react";
+import { Suspense, lazy, useState } from "react";
 import { COUNTRIES } from "../content";
-import { scoreChallenge } from "../engine/scoring";
+import { haversineKm, scoreChallenge } from "../engine/scoring";
+import type { LatLng } from "../engine/types";
+const MapView = lazy(() => import("../components/MapView"));
 import type { Answer, MajorityChallenge, OriginChallenge, ScaleChallenge } from "../engine/types";
 import { Progress, Shell } from "./shared";
 import type { Scorer } from "./Orbit";
@@ -49,6 +51,18 @@ export function OriginGame({ items, daily, onFinish, scorer }: { items: OriginCh
   const { i, advance, c } = useRounds(items, onFinish);
   const [code, setCode] = useState(""); const [revealed, setRevealed] = useState(false); const [score, setScore] = useState(0); const [label, setLabel] = useState("");
   const [expl, setExpl] = useState(""); const [busy, setBusy] = useState(false);
+  const [pin, setPin] = useState<LatLng | null>(null);
+  // Clicking the map picks the listed country whose centroid is nearest the pin; the selector stays authoritative.
+  const pickFromMap = (at: LatLng) => {
+    setPin(at);
+    let best = ""; let bestKm = Infinity;
+    for (const x of COUNTRIES) {
+      if (x.lat === undefined || x.lng === undefined) continue;
+      const km = haversineKm(at, { lat: x.lat, lng: x.lng });
+      if (km < bestKm) { bestKm = km; best = x.code; }
+    }
+    if (best) setCode(best);
+  };
   const submit = async () => {
     const ans: Answer = { kind: "country", code };
     if (scorer) { setBusy(true); try { const r = await scorer(ans); setScore(r.score); setLabel(String(r.reveal.label ?? "")); setExpl(String(r.reveal.explanation ?? "")); } catch { const l = scoreChallenge(c, ans, countryMap); setScore(l.score); setLabel(l.label); setExpl(l.detail); } setBusy(false); }
@@ -57,14 +71,19 @@ export function OriginGame({ items, daily, onFinish, scorer }: { items: OriginCh
   };
   return (
     <Shell kicker={daily ? "DAILY ORIGIN" : "PRACTICE ORIGIN"} accent="accent-origin" title={c.question}>
-      <p className="mt-2 text-sm text-[var(--muted)]">Subject: {c.subject} - judging {c.kind.toLowerCase()} (not modern production). Pick the country of origin.</p>
-      <div className="mt-6 flex flex-wrap gap-2">
+      <p className="mt-2 text-sm text-[var(--muted)]">Subject: {c.subject} - judging {c.kind.toLowerCase()} (not modern production). Click the map or use the selector to pick the country of origin.</p>
+      <div className="mt-4 overflow-hidden rounded-2xl border border-black/10 dark:border-white/10">
+        <Suspense fallback={<p className="p-6 text-sm text-[var(--muted)]">Loading map…</p>}>
+          <MapView view="street" center={pin ?? { lat: 20, lng: 0 }} zoom={pin ? 3 : 1} pins={pin ? [{ at: pin, color: "#0f766e", id: "origin-pin" }] : []} interactivePin={!revealed} onPin={pickFromMap} testId="origin-map" className="h-[280px] w-full" />
+        </Suspense>
+      </div>
+      <div className="mt-4 flex flex-wrap gap-2">
         <select className="input" value={code} disabled={revealed} onChange={(e) => setCode(e.target.value)} data-testid="origin-select" aria-label="Country of origin">
           <option value="">Choose a country…</option>
           {COUNTRIES.map((x) => <option key={x.code} value={x.code}>{x.name}</option>)}
         </select>
         {!revealed ? <button className="btn-primary" disabled={!code || busy} onClick={() => void submit()} data-testid="origin-submit">{busy ? "Scoring…" : "Submit origin"}</button>
-          : <button className="btn-primary" onClick={() => { setCode(""); setRevealed(false); setExpl(""); advance(c.subject, score); }}>{i + 1 >= items.length ? "See results" : "Next item"}</button>}
+          : <button className="btn-primary" onClick={() => { setCode(""); setPin(null); setRevealed(false); setExpl(""); advance(c.subject, score); }}>{i + 1 >= items.length ? "See results" : "Next item"}</button>}
       </div>
       {revealed && <div className="mt-5 rounded-xl bg-[var(--panel)] p-4"><p className="text-lg">{label} - <span className="score-big">{score}</span> / 1000</p><p className="mt-1 text-sm text-[var(--muted)]">{expl || c.explanation}</p></div>}
       <Progress done={i + (revealed ? 1 : 0)} total={items.length} />

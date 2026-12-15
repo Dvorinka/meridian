@@ -28,10 +28,12 @@ var (
 )
 
 type CountryRef struct {
-	Code      string `json:"code"`
-	Name      string `json:"name"`
-	Region    string `json:"region"`
-	Continent string `json:"continent"`
+	Code      string  `json:"code"`
+	Name      string  `json:"name"`
+	Region    string  `json:"region"`
+	Continent string  `json:"continent"`
+	Lat       float64 `json:"lat,omitempty"`
+	Lng       float64 `json:"lng,omitempty"`
 }
 type Challenge struct {
 	ID        string          `json:"id"`
@@ -65,6 +67,7 @@ func main() {
 	r := gin.Default()
 	// Reflect any origin + credentials: "*" is rejected by browsers for credentialed requests (cookie auth).
 	r.Use(cors.New(cors.Config{AllowOriginFunc: func(string) bool { return true }, AllowCredentials: true, AllowMethods: []string{"GET", "POST", "PATCH", "OPTIONS"}, AllowHeaders: []string{"Origin", "Content-Type", "X-Guest-Token", "X-Admin-Token"}, ExposeHeaders: []string{"X-Guest-Token"}}))
+	r.Use(rateLimit(300, 60))
 	r.GET("/api/health", func(c *gin.Context) { c.JSON(200, gin.H{"ok": true, "scoring_version": "v1"}) })
 	r.GET("/api/countries", func(c *gin.Context) {
 		out := []CountryRef{}
@@ -81,6 +84,7 @@ func main() {
 	r.GET("/api/daily", dailyHandler)
 	r.GET("/api/profile", authRequired, profileHandler)
 	r.GET("/api/leaderboard", leaderboardHandler)
+	r.GET("/api/challenges/:id/distribution", distributionHandler)
 	r.POST("/api/sessions", authOptional, createSession)
 	r.POST("/api/sessions/:id/answers", authOptional, submitAnswer)
 	r.POST("/api/sessions/:id/finish", authOptional, finishSession)
@@ -540,6 +544,15 @@ func submitAnswer(c *gin.Context) {
 		return
 	}
 	score, reveal := scoreAnswer(ch, ans)
+	if ch.GameID == "majority" {
+		var rev struct {
+			Canonical string `json:"canonical"`
+		}
+		if json.Unmarshal(reveal, &rev) == nil && rev.Canonical != "" {
+			db.Exec(c, `insert into answer_distributions(challenge_id,canonical,respondent_count) values($1,$2,1)
+				on conflict (challenge_id,canonical) do update set respondent_count=answer_distributions.respondent_count+1, updated_at=now()`, ch.ID, rev.Canonical)
+		}
+	}
 	ansJSON, _ := json.Marshal(ans)
 	_, err = db.Exec(c, `insert into game_rounds(session_id,round_no,challenge_id,answer,score) values($1,$2,$3,$4,$5)`, sid, roundNo, ch.ID, ansJSON, score)
 	if err != nil {
@@ -695,4 +708,22 @@ func publishDaily(c *gin.Context) {
 		}
 	}
 	c.JSON(200, gin.H{"date": in.Date, "published": true})
+}
+
+// distributionHandler returns accumulated real-play counts for a Majority challenge (seeded shares remain the scoring baseline).
+func distributionHandler(c *gin.Context) {
+	rows, err := db.Query(c, `select canonical, respondent_count from answer_distributions where challenge_id=$1 order by respondent_count desc`, c.Param("id"))
+	if err != nil {
+		c.JSON(500, gin.H{"error": err.Error()})
+		return
+	}
+	defer rows.Close()
+	out := []gin.H{}
+	for rows.Next() {
+		var name string
+		var n int64
+		rows.Scan(&name, &n)
+		out = append(out, gin.H{"canonical": name, "count": n})
+	}
+	c.JSON(200, out)
 }

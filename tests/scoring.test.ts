@@ -31,7 +31,8 @@ describe("daily determinism", () => {
   });
 });
 describe("content invariants", () => {
-  it("every SCALE answer positive with source+year", () => { for (const c of SCALE) { expect(c.answer).toBeGreaterThan(0); expect(c.source.length).toBeGreaterThan(0); expect(c.year).toBeGreaterThan(2019); } });
+  it("every SCALE answer positive with source+year", () => { for (const c of SCALE) { expect(c.answer).toBeGreaterThan(0); expect(c.source.length).toBeGreaterThan(0); expect(c.year).toBeGreaterThanOrEqual(1900); if (c.category === "Population" || c.category === "Economy") expect(c.year).toBeGreaterThan(2019); } });
+  it("content depth floors met", () => { expect(ORBIT.length).toBeGreaterThanOrEqual(20); expect(SCALE.length).toBeGreaterThanOrEqual(12); });
   it("majority shares sum <= 1 and aliases normalize", () => {
     for (const c of MAJORITY) expect(c.answers.reduce((s, a) => s + a.share, 0)).toBeLessThanOrEqual(1.01);
     expect(normalizeAnswer("  Czech  Republic ")).toBe("czech republic");

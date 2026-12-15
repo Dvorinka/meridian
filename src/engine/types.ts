@@ -10,7 +10,7 @@ export interface OrbitChallenge {
   id: string; mode: "orbit"; name: string; coords: LatLng;
   continent: string; difficulty: 1 | 2 | 3; view: ViewKind; blurb: string;
 }
-export interface CountryRef { code: string; name: string; region: string; continent: string }
+export interface CountryRef { code: string; name: string; region: string; continent: string; lat?: number; lng?: number }
 export interface OriginChallenge {
   id: string; mode: "origin"; subject: string; question: string; kind: string;
   /** relation kinds are distinct: domestication != invention != production != distribution */

@@ -15,20 +15,41 @@ export const ORBIT: OrbitChallenge[] = [
   { id: "orbit-anchorage", mode: "orbit", name: "Anchorage, USA", coords: { lat: 61.2181, lng: -149.9003 }, continent: "North America", difficulty: 3, view: "street", blurb: "Subarctic port at the head of a glacial inlet." },
   { id: "orbit-dubai", mode: "orbit", name: "Dubai, UAE", coords: { lat: 25.2048, lng: 55.2708 }, continent: "Asia", difficulty: 1, view: "satellite", blurb: "Palm-shaped islands off a desert coast." },
   { id: "orbit-athens", mode: "orbit", name: "Athens, Greece", coords: { lat: 37.9838, lng: 23.7275 }, continent: "Europe", difficulty: 2, view: "street", blurb: "Ancient capital spreading from a rocky hill." },
+  { id: "orbit-london", mode: "orbit", name: "London, United Kingdom", coords: { lat: 51.5074, lng: -0.1278 }, continent: "Europe", difficulty: 1, view: "night", blurb: "Thames-side capital lights sprawling from a river bend." },
+  { id: "orbit-paris", mode: "orbit", name: "Paris, France", coords: { lat: 48.8566, lng: 2.3522 }, continent: "Europe", difficulty: 1, view: "street", blurb: "Radial boulevards around a great river loop." },
+  { id: "orbit-mumbai", mode: "orbit", name: "Mumbai, India", coords: { lat: 19.076, lng: 72.8777 }, continent: "Asia", difficulty: 2, view: "satellite", blurb: "Peninsula megacity on the Arabian Sea." },
+  { id: "orbit-capetown", mode: "orbit", name: "Cape Town, South Africa", coords: { lat: -33.9249, lng: 18.4241 }, continent: "Africa", difficulty: 2, view: "satellite", blurb: "City bowl beneath a flat-topped mountain." },
+  { id: "orbit-honolulu", mode: "orbit", name: "Honolulu, USA", coords: { lat: 21.3099, lng: -157.8581 }, continent: "Oceania", difficulty: 3, view: "satellite", blurb: "Pacific island harbour below a volcanic crater." },
+  { id: "orbit-kyoto", mode: "orbit", name: "Kyoto, Japan", coords: { lat: 35.0116, lng: 135.7681 }, continent: "Asia", difficulty: 2, view: "street", blurb: "Grid-plan old capital in a mountain-ringed basin." },
+  { id: "orbit-denver", mode: "orbit", name: "Denver, USA", coords: { lat: 39.7392, lng: -104.9903 }, continent: "North America", difficulty: 2, view: "night", blurb: "Mile-high grid where the plains meet the Rockies." },
+  { id: "orbit-nairobi", mode: "orbit", name: "Nairobi, Kenya", coords: { lat: -1.2921, lng: 36.8219 }, continent: "Africa", difficulty: 2, view: "satellite", blurb: "Equatorial capital on a cool highland plateau." },
+  { id: "orbit-oslo", mode: "orbit", name: "Oslo, Norway", coords: { lat: 59.9139, lng: 10.7522 }, continent: "Europe", difficulty: 2, view: "satellite", blurb: "Fjord-head capital among forested hills." },
+  { id: "orbit-lima", mode: "orbit", name: "Lima, Peru", coords: { lat: -12.0464, lng: -77.0428 }, continent: "South America", difficulty: 3, view: "street", blurb: "Desert coastal capital on the Pacific." },
 ];
 
 export const COUNTRIES: CountryRef[] = [
-  ["IT", "Italy", "Southern Europe", "Europe"], ["FR", "France", "Western Europe", "Europe"],
-  ["DE", "Germany", "Western Europe", "Europe"], ["JP", "Japan", "East Asia", "Asia"],
-  ["CN", "China", "East Asia", "Asia"], ["IN", "India", "South Asia", "Asia"],
-  ["ET", "Ethiopia", "East Africa", "Africa"], ["MX", "Mexico", "North America", "North America"],
-  ["BR", "Brazil", "South America", "South America"], ["US", "United States", "North America", "North America"],
-  ["GB", "United Kingdom", "Northern Europe", "Europe"], ["NL", "Netherlands", "Western Europe", "Europe"],
-  ["CH", "Switzerland", "Western Europe", "Europe"], ["ES", "Spain", "Southern Europe", "Europe"],
-  ["TR", "Turkey", "Western Asia", "Asia"], ["EG", "Egypt", "North Africa", "Africa"],
-  ["AU", "Australia", "Oceania", "Oceania"], ["CA", "Canada", "North America", "North America"],
-  ["FI", "Finland", "Northern Europe", "Europe"], ["KR", "South Korea", "East Asia", "Asia"],
-].map(([code, name, region, continent]) => ({ code: code!, name: name!, region: region!, continent: continent! }));
+  ["IT", "Italy", "Southern Europe", "Europe", 41.9, 12.5], ["FR", "France", "Western Europe", "Europe", 48.4, 2.2],
+  ["DE", "Germany", "Western Europe", "Europe", 51.2, 10.4], ["JP", "Japan", "East Asia", "Asia", 36.2, 138.25],
+  ["CN", "China", "East Asia", "Asia", 35.0, 104.0], ["IN", "India", "South Asia", "Asia", 21.1, 78.4],
+  ["ET", "Ethiopia", "East Africa", "Africa", 9.0, 38.7], ["MX", "Mexico", "North America", "North America", 23.6, -102.5],
+  ["BR", "Brazil", "South America", "South America", -10.8, -52.9], ["US", "United States", "North America", "North America", 39.8, -98.6],
+  ["GB", "United Kingdom", "Northern Europe", "Europe", 54.0, -2.5], ["NL", "Netherlands", "Western Europe", "Europe", 52.2, 5.3],
+  ["CH", "Switzerland", "Western Europe", "Europe", 46.8, 8.2], ["ES", "Spain", "Southern Europe", "Europe", 40.2, -3.6],
+  ["TR", "Turkey", "Western Asia", "Asia", 39.0, 35.2], ["EG", "Egypt", "North Africa", "Africa", 26.8, 30.8],
+  ["AU", "Australia", "Oceania", "Oceania", -25.0, 134.0], ["CA", "Canada", "North America", "North America", 56.1, -106.3],
+  ["FI", "Finland", "Northern Europe", "Europe", 64.0, 26.0], ["KR", "South Korea", "East Asia", "Asia", 36.5, 127.9],
+  ["CZ", "Czechia", "Central Europe", "Europe", 49.8, 15.5], ["PL", "Poland", "Eastern Europe", "Europe", 51.9, 19.4],
+  ["AT", "Austria", "Central Europe", "Europe", 47.6, 14.1], ["PT", "Portugal", "Southern Europe", "Europe", 39.6, -8.0],
+  ["GR", "Greece", "Southern Europe", "Europe", 39.0, 22.0], ["IE", "Ireland", "Northern Europe", "Europe", 53.2, -8.2],
+  ["SE", "Sweden", "Northern Europe", "Europe", 62.0, 15.0], ["NO", "Norway", "Northern Europe", "Europe", 61.0, 9.0],
+  ["TH", "Thailand", "South-East Asia", "Asia", 15.9, 101.0], ["VN", "Vietnam", "South-East Asia", "Asia", 14.1, 108.3],
+  ["ID", "Indonesia", "South-East Asia", "Asia", -2.2, 118.0], ["NG", "Nigeria", "West Africa", "Africa", 9.1, 8.7],
+  ["KE", "Kenya", "East Africa", "Africa", 0.5, 37.9], ["AR", "Argentina", "South America", "South America", -38.4, -63.6],
+  ["CL", "Chile", "South America", "South America", -31.8, -70.7], ["PE", "Peru", "South America", "South America", -9.2, -75.0],
+  ["CO", "Colombia", "South America", "South America", 4.6, -74.1], ["NZ", "New Zealand", "Oceania", "Oceania", -41.8, 172.8],
+  ["EC", "Ecuador", "South America", "South America", -1.4, -78.4], ["PY", "Paraguay", "South America", "South America", -23.4, -58.4],
+  ["IQ", "Iraq", "Western Asia", "Asia", 33.2, 43.7],
+].map(([code, name, region, continent, lat, lng]) => ({ code: code as string, name: name as string, region: region as string, continent: continent as string, lat: lat as number, lng: lng as number }));
 
 export const ORIGIN: OriginChallenge[] = [
   { id: "origin-parmesan", mode: "origin", subject: "Parmesan cheese", question: "Where does Parmesan cheese originate?", kind: "Historical production", exact: ["IT"], region: "Northern Italy", regions: ["Southern Europe"], continent: "Europe", continents: ["Europe"], explanation: "Parmigiano-Reggiano was first produced in the Parma-Reggio area of northern Italy in the Middle Ages." },
@@ -39,6 +60,12 @@ export const ORIGIN: OriginChallenge[] = [
   { id: "origin-tulip", mode: "origin", subject: "Cultivated tulips", question: "Where were modern cultivated tulips first bred?", kind: "Historical production", exact: ["NL"], region: "Western Europe", regions: ["Western Europe"], continent: "Europe", continents: ["Europe"], explanation: "Wild tulips come from Central Asia; Dutch growers bred the famous garden varieties from the 1590s." },
   { id: "origin-chilli", mode: "origin", subject: "Chillies", question: "Where were chillies first domesticated?", kind: "Domestication", exact: ["MX", "BR"], region: "Americas", regions: ["North America", "South America"], continent: "Americas", continents: ["North America", "South America"], explanation: "Capsicum chillies were domesticated in the Americas - multiple species in Mexico and South America." },
   { id: "origin-waffle", mode: "origin", subject: "Waffles", question: "Where do waffles originate?", kind: "Historical invention", exact: ["NL", "DE"], region: "Low Countries / Germany", regions: ["Western Europe"], continent: "Europe", continents: ["Europe"], explanation: "Wafer irons appear in the Low Countries and Germany in the Middle Ages - a genuinely shared origin." },
+  { id: "origin-cacao", mode: "origin", subject: "Cacao", question: "Where was cacao first domesticated?", kind: "Domestication", exact: ["EC", "PE"], region: "Upper Amazon", regions: ["South America"], continent: "South America", continents: ["South America"], explanation: "Cacao was domesticated in the upper Amazon basin (present-day Ecuador/Peru); chocolate-making later spread to Mesoamerica." },
+  { id: "origin-tea", mode: "origin", subject: "Tea (Camellia sinensis)", question: "Where was tea first domesticated as a drink plant?", kind: "Domestication", exact: ["CN"], region: "South-west China", regions: ["East Asia"], continent: "Asia", continents: ["Asia"], explanation: "Tea plants were first cultivated in south-west China; tea drinking spread across Asia from there." },
+  { id: "origin-ketchup", mode: "origin", subject: "Ketchup", question: "Where does ketchup (as a sauce concept) originate?", kind: "Historical invention", exact: ["CN"], region: "East Asia", regions: ["East Asia"], continent: "Asia", continents: ["Asia"], explanation: "Derived from Chinese ke-tsiap marine sauces; the tomato version developed in the United States in the 1800s." },
+  { id: "origin-yoga", mode: "origin", subject: "Yoga", question: "Where did yoga originate?", kind: "Historical invention", exact: ["IN"], region: "South Asia", regions: ["South Asia"], continent: "Asia", continents: ["Asia"], explanation: "Yogic practices developed in ancient India, with roots in Indus Valley and later Hindu/Buddhist traditions." },
+  { id: "origin-press", mode: "origin", subject: "Movable-type printing press (European)", question: "Where was the European movable-type printing press developed?", kind: "Historical production", exact: ["DE"], region: "Western Europe", regions: ["Western Europe"], continent: "Europe", continents: ["Europe"], explanation: "Gutenberg developed his press in Mainz, Germany around 1440; movable type itself appeared earlier in China and Korea." },
+  { id: "origin-pineapple", mode: "origin", subject: "Pineapple", question: "Where does the pineapple originate?", kind: "Domestication", exact: ["PY", "BR"], region: "Parana-Paraguay basin", regions: ["South America"], continent: "South America", continents: ["South America"], explanation: "Pineapple was domesticated in the Parana-Paraguay river basin (Paraguay/southern Brazil) and spread by Indigenous peoples." },
 ];
 
 export const SCALE: ScaleChallenge[] = [
@@ -50,6 +77,12 @@ export const SCALE: ScaleChallenge[] = [
   { id: "scale-kr-speed", mode: "scale", question: "Median fixed broadband speed in South Korea", unit: "Mbit/s", category: "Technology", answer: 150, year: 2024, source: "Ookla Speedtest Global Index" },
   { id: "scale-everest", mode: "scale", question: "Height of Mount Everest above sea level", unit: "metres", category: "Nature", answer: 8849, year: 2020, source: "Nepal/China joint survey" },
   { id: "scale-germany-gdp", mode: "scale", question: "GDP of Germany (nominal)", unit: "USD billion", category: "Economy", answer: 4350, year: 2023, source: "World Bank" },
+  { id: "scale-canada-pop", mode: "scale", question: "What is the population of Canada?", unit: "people", category: "Population", answer: 41288600, year: 2024, source: "World Bank" },
+  { id: "scale-czechia-life", mode: "scale", question: "Average life expectancy in Czechia at birth", unit: "years", category: "Population", answer: 79.8, year: 2023, source: "World Bank" },
+  { id: "scale-amazon", mode: "scale", question: "Length of the Amazon river", unit: "km", category: "Nature", answer: 6400, year: 2020, source: "Encyclopaedia Britannica" },
+  { id: "scale-france-area", mode: "scale", question: "Land area of metropolitan France", unit: "km²", category: "Geography", answer: 551695, year: 2023, source: "World Bank" },
+  { id: "scale-deathvalley", mode: "scale", question: "Highest air temperature reliably recorded on Earth (Death Valley, 1913)", unit: "°C", category: "Nature", answer: 56.7, year: 1913, source: "WMO" },
+  { id: "scale-marathon", mode: "scale", question: "Official marathon distance set by World Athletics", unit: "km", category: "Sports", answer: 42.195, year: 2021, source: "World Athletics" },
 ];
 
 const A = (canonical: string, aliases: string[], share: number) => ({ canonical, aliases, share });
@@ -61,4 +94,9 @@ export const MAJORITY: MajorityChallenge[] = [
   { id: "maj-language", mode: "majority", prompt: "Name a programming language.", variant: "majority", answers: [A("Python", ["python"], 0.34), A("JavaScript", ["javascript", "js"], 0.22), A("Java", ["java"], 0.11), A("C++", ["c++", "cpp"], 0.05)] },
   { id: "maj-softdrink", mode: "majority", prompt: "Name a popular soft drink.", variant: "majority", answers: [A("Coca-Cola", ["coca cola", "coke"], 0.4), A("Pepsi", ["pepsi"], 0.16), A("Fanta", ["fanta"], 0.08), A("Sprite", ["sprite"], 0.07)] },
   { id: "maj-holiday-rarity", mode: "majority", prompt: "Name a popular holiday destination country.", variant: "rarity", answers: [A("Spain", ["spain"], 0.19), A("Italy", ["italy"], 0.15), A("France", ["france"], 0.13), A("Japan", ["japan"], 0.05), A("Portugal", ["portugal"], 0.05)] },
+  { id: "maj-pizza-fruit", mode: "majority", prompt: "Name a fruit people put on pizza.", variant: "majority", answers: [A("Pineapple", ["pineapple"], 0.35), A("Tomato", ["tomato", "tomatoes"], 0.10), A("Bell pepper", ["bell pepper", "pepper", "peppers"], 0.06), A("Olives", ["olive", "olives"], 0.05)] },
+  { id: "maj-football-rarity", mode: "majority", prompt: "Name a country people associate with football.", variant: "rarity", answers: [A("Brazil", ["brazil"], 0.28), A("England", ["england"], 0.17), A("Germany", ["germany"], 0.12), A("Argentina", ["argentina"], 0.09), A("Japan", ["japan"], 0.03)] },
+  { id: "maj-instrument", mode: "majority", prompt: "Name a musical instrument.", variant: "rarity", answers: [A("Piano", ["piano"], 0.24), A("Guitar", ["guitar"], 0.22), A("Violin", ["violin"], 0.10), A("Flute", ["flute"], 0.04), A("Harmonica", ["harmonica", "mouth organ"], 0.03)] },
+  { id: "maj-danger-colour", mode: "majority", prompt: "Name a colour people associate with danger.", variant: "majority", answers: [A("Red", ["red"], 0.61), A("Black", ["black"], 0.11), A("Yellow", ["yellow"], 0.07), A("Orange", ["orange"], 0.04)] },
+  { id: "maj-canals", mode: "majority", prompt: "Name a city famous for canals.", variant: "rarity", answers: [A("Venice", ["venice", "venezia"], 0.52), A("Amsterdam", ["amsterdam"], 0.21), A("Bangkok", ["bangkok"], 0.04), A("Bruges", ["bruges"], 0.03)] },
 ];

@@ -155,6 +155,136 @@
    "difficulty": 2,
    "view": "street",
    "blurb": "Ancient capital spreading from a rocky hill."
+  },
+  {
+   "id": "orbit-london",
+   "mode": "orbit",
+   "name": "London, United Kingdom",
+   "coords": {
+    "lat": 51.5074,
+    "lng": -0.1278
+   },
+   "continent": "Europe",
+   "difficulty": 1,
+   "view": "night",
+   "blurb": "Thames-side capital lights sprawling from a river bend."
+  },
+  {
+   "id": "orbit-paris",
+   "mode": "orbit",
+   "name": "Paris, France",
+   "coords": {
+    "lat": 48.8566,
+    "lng": 2.3522
+   },
+   "continent": "Europe",
+   "difficulty": 1,
+   "view": "street",
+   "blurb": "Radial boulevards around a great river loop."
+  },
+  {
+   "id": "orbit-mumbai",
+   "mode": "orbit",
+   "name": "Mumbai, India",
+   "coords": {
+    "lat": 19.076,
+    "lng": 72.8777
+   },
+   "continent": "Asia",
+   "difficulty": 2,
+   "view": "satellite",
+   "blurb": "Peninsula megacity on the Arabian Sea."
+  },
+  {
+   "id": "orbit-capetown",
+   "mode": "orbit",
+   "name": "Cape Town, South Africa",
+   "coords": {
+    "lat": -33.9249,
+    "lng": 18.4241
+   },
+   "continent": "Africa",
+   "difficulty": 2,
+   "view": "satellite",
+   "blurb": "City bowl beneath a flat-topped mountain."
+  },
+  {
+   "id": "orbit-honolulu",
+   "mode": "orbit",
+   "name": "Honolulu, USA",
+   "coords": {
+    "lat": 21.3099,
+    "lng": -157.8581
+   },
+   "continent": "Oceania",
+   "difficulty": 3,
+   "view": "satellite",
+   "blurb": "Pacific island harbour below a volcanic crater."
+  },
+  {
+   "id": "orbit-kyoto",
+   "mode": "orbit",
+   "name": "Kyoto, Japan",
+   "coords": {
+    "lat": 35.0116,
+    "lng": 135.7681
+   },
+   "continent": "Asia",
+   "difficulty": 2,
+   "view": "street",
+   "blurb": "Grid-plan old capital in a mountain-ringed basin."
+  },
+  {
+   "id": "orbit-denver",
+   "mode": "orbit",
+   "name": "Denver, USA",
+   "coords": {
+    "lat": 39.7392,
+    "lng": -104.9903
+   },
+   "continent": "North America",
+   "difficulty": 2,
+   "view": "night",
+   "blurb": "Mile-high grid where the plains meet the Rockies."
+  },
+  {
+   "id": "orbit-nairobi",
+   "mode": "orbit",
+   "name": "Nairobi, Kenya",
+   "coords": {
+    "lat": -1.2921,
+    "lng": 36.8219
+   },
+   "continent": "Africa",
+   "difficulty": 2,
+   "view": "satellite",
+   "blurb": "Equatorial capital on a cool highland plateau."
+  },
+  {
+   "id": "orbit-oslo",
+   "mode": "orbit",
+   "name": "Oslo, Norway",
+   "coords": {
+    "lat": 59.9139,
+    "lng": 10.7522
+   },
+   "continent": "Europe",
+   "difficulty": 2,
+   "view": "satellite",
+   "blurb": "Fjord-head capital among forested hills."
+  },
+  {
+   "id": "orbit-lima",
+   "mode": "orbit",
+   "name": "Lima, Peru",
+   "coords": {
+    "lat": -12.0464,
+    "lng": -77.0428
+   },
+   "continent": "South America",
+   "difficulty": 3,
+   "view": "street",
+   "blurb": "Desert coastal capital on the Pacific."
   }
  ],
  "origin": [
@@ -314,6 +444,122 @@
     "Europe"
    ],
    "explanation": "Wafer irons appear in the Low Countries and Germany in the Middle Ages - a genuinely shared origin."
+  },
+  {
+   "id": "origin-cacao",
+   "mode": "origin",
+   "subject": "Cacao",
+   "question": "Where was cacao first domesticated?",
+   "kind": "Domestication",
+   "exact": [
+    "EC",
+    "PE"
+   ],
+   "region": "Upper Amazon",
+   "regions": [
+    "South America"
+   ],
+   "continent": "South America",
+   "continents": [
+    "South America"
+   ],
+   "explanation": "Cacao was domesticated in the upper Amazon basin (present-day Ecuador/Peru); chocolate-making later spread to Mesoamerica."
+  },
+  {
+   "id": "origin-tea",
+   "mode": "origin",
+   "subject": "Tea (Camellia sinensis)",
+   "question": "Where was tea first domesticated as a drink plant?",
+   "kind": "Domestication",
+   "exact": [
+    "CN"
+   ],
+   "region": "South-west China",
+   "regions": [
+    "East Asia"
+   ],
+   "continent": "Asia",
+   "continents": [
+    "Asia"
+   ],
+   "explanation": "Tea plants were first cultivated in south-west China; tea drinking spread across Asia from there."
+  },
+  {
+   "id": "origin-ketchup",
+   "mode": "origin",
+   "subject": "Ketchup",
+   "question": "Where does ketchup (as a sauce concept) originate?",
+   "kind": "Historical invention",
+   "exact": [
+    "CN"
+   ],
+   "region": "East Asia",
+   "regions": [
+    "East Asia"
+   ],
+   "continent": "Asia",
+   "continents": [
+    "Asia"
+   ],
+   "explanation": "Derived from Chinese ke-tsiap marine sauces; the tomato version developed in the United States in the 1800s."
+  },
+  {
+   "id": "origin-yoga",
+   "mode": "origin",
+   "subject": "Yoga",
+   "question": "Where did yoga originate?",
+   "kind": "Historical invention",
+   "exact": [
+    "IN"
+   ],
+   "region": "South Asia",
+   "regions": [
+    "South Asia"
+   ],
+   "continent": "Asia",
+   "continents": [
+    "Asia"
+   ],
+   "explanation": "Yogic practices developed in ancient India, with roots in Indus Valley and later Hindu/Buddhist traditions."
+  },
+  {
+   "id": "origin-press",
+   "mode": "origin",
+   "subject": "Movable-type printing press (European)",
+   "question": "Where was the European movable-type printing press developed?",
+   "kind": "Historical production",
+   "exact": [
+    "DE"
+   ],
+   "region": "Western Europe",
+   "regions": [
+    "Western Europe"
+   ],
+   "continent": "Europe",
+   "continents": [
+    "Europe"
+   ],
+   "explanation": "Gutenberg developed his press in Mainz, Germany around 1440; movable type itself appeared earlier in China and Korea."
+  },
+  {
+   "id": "origin-pineapple",
+   "mode": "origin",
+   "subject": "Pineapple",
+   "question": "Where does the pineapple originate?",
+   "kind": "Domestication",
+   "exact": [
+    "PY",
+    "BR"
+   ],
+   "region": "Parana-Paraguay basin",
+   "regions": [
+    "South America"
+   ],
+   "continent": "South America",
+   "continents": [
+    "South America"
+   ],
+   "explanation": "Pineapple was domesticated in the Parana-Paraguay river basin (Paraguay/southern Brazil) and spread by Indigenous peoples."
   }
  ],
  "scale": [
@@ -396,6 +642,66 @@
    "answer": 4350,
    "year": 2023,
    "source": "World Bank"
+  },
+  {
+   "id": "scale-canada-pop",
+   "mode": "scale",
+   "question": "What is the population of Canada?",
+   "unit": "people",
+   "category": "Population",
+   "answer": 41288600,
+   "year": 2024,
+   "source": "World Bank"
+  },
+  {
+   "id": "scale-czechia-life",
+   "mode": "scale",
+   "question": "Average life expectancy in Czechia at birth",
+   "unit": "years",
+   "category": "Population",
+   "answer": 79.8,
+   "year": 2023,
+   "source": "World Bank"
+  },
+  {
+   "id": "scale-amazon",
+   "mode": "scale",
+   "question": "Length of the Amazon river",
+   "unit": "km",
+   "category": "Nature",
+   "answer": 6400,
+   "year": 2020,
+   "source": "Encyclopaedia Britannica"
+  },
+  {
+   "id": "scale-france-area",
+   "mode": "scale",
+   "question": "Land area of metropolitan France",
+   "unit": "km²",
+   "category": "Geography",
+   "answer": 551695,
+   "year": 2023,
+   "source": "World Bank"
+  },
+  {
+   "id": "scale-deathvalley",
+   "mode": "scale",
+   "question": "Highest air temperature reliably recorded on Earth (Death Valley, 1913)",
+   "unit": "°C",
+   "category": "Nature",
+   "answer": 56.7,
+   "year": 1913,
+   "source": "WMO"
+  },
+  {
+   "id": "scale-marathon",
+   "mode": "scale",
+   "question": "Official marathon distance set by World Athletics",
+   "unit": "km",
+   "category": "Sports",
+   "answer": 42.195,
+   "year": 2021,
+   "source": "World Athletics"
   }
  ],
  "majority": [
@@ -685,6 +991,206 @@
      "share": 0.05
     }
    ]
+  },
+  {
+   "id": "maj-pizza-fruit",
+   "mode": "majority",
+   "prompt": "Name a fruit people put on pizza.",
+   "variant": "majority",
+   "answers": [
+    {
+     "canonical": "Pineapple",
+     "aliases": [
+      "pineapple"
+     ],
+     "share": 0.35
+    },
+    {
+     "canonical": "Tomato",
+     "aliases": [
+      "tomato",
+      "tomatoes"
+     ],
+     "share": 0.1
+    },
+    {
+     "canonical": "Bell pepper",
+     "aliases": [
+      "bell pepper",
+      "pepper",
+      "peppers"
+     ],
+     "share": 0.06
+    },
+    {
+     "canonical": "Olives",
+     "aliases": [
+      "olive",
+      "olives"
+     ],
+     "share": 0.05
+    }
+   ]
+  },
+  {
+   "id": "maj-football-rarity",
+   "mode": "majority",
+   "prompt": "Name a country people associate with football.",
+   "variant": "rarity",
+   "answers": [
+    {
+     "canonical": "Brazil",
+     "aliases": [
+      "brazil"
+     ],
+     "share": 0.28
+    },
+    {
+     "canonical": "England",
+     "aliases": [
+      "england"
+     ],
+     "share": 0.17
+    },
+    {
+     "canonical": "Germany",
+     "aliases": [
+      "germany"
+     ],
+     "share": 0.12
+    },
+    {
+     "canonical": "Argentina",
+     "aliases": [
+      "argentina"
+     ],
+     "share": 0.09
+    },
+    {
+     "canonical": "Japan",
+     "aliases": [
+      "japan"
+     ],
+     "share": 0.03
+    }
+   ]
+  },
+  {
+   "id": "maj-instrument",
+   "mode": "majority",
+   "prompt": "Name a musical instrument.",
+   "variant": "rarity",
+   "answers": [
+    {
+     "canonical": "Piano",
+     "aliases": [
+      "piano"
+     ],
+     "share": 0.24
+    },
+    {
+     "canonical": "Guitar",
+     "aliases": [
+      "guitar"
+     ],
+     "share": 0.22
+    },
+    {
+     "canonical": "Violin",
+     "aliases": [
+      "violin"
+     ],
+     "share": 0.1
+    },
+    {
+     "canonical": "Flute",
+     "aliases": [
+      "flute"
+     ],
+     "share": 0.04
+    },
+    {
+     "canonical": "Harmonica",
+     "aliases": [
+      "harmonica",
+      "mouth organ"
+     ],
+     "share": 0.03
+    }
+   ]
+  },
+  {
+   "id": "maj-danger-colour",
+   "mode": "majority",
+   "prompt": "Name a colour people associate with danger.",
+   "variant": "majority",
+   "answers": [
+    {
+     "canonical": "Red",
+     "aliases": [
+      "red"
+     ],
+     "share": 0.61
+    },
+    {
+     "canonical": "Black",
+     "aliases": [
+      "black"
+     ],
+     "share": 0.11
+    },
+    {
+     "canonical": "Yellow",
+     "aliases": [
+      "yellow"
+     ],
+     "share": 0.07
+    },
+    {
+     "canonical": "Orange",
+     "aliases": [
+      "orange"
+     ],
+     "share": 0.04
+    }
+   ]
+  },
+  {
+   "id": "maj-canals",
+   "mode": "majority",
+   "prompt": "Name a city famous for canals.",
+   "variant": "rarity",
+   "answers": [
+    {
+     "canonical": "Venice",
+     "aliases": [
+      "venice",
+      "venezia"
+     ],
+     "share": 0.52
+    },
+    {
+     "canonical": "Amsterdam",
+     "aliases": [
+      "amsterdam"
+     ],
+     "share": 0.21
+    },
+    {
+     "canonical": "Bangkok",
+     "aliases": [
+      "bangkok"
+     ],
+     "share": 0.04
+    },
+    {
+     "canonical": "Bruges",
+     "aliases": [
+      "bruges"
+     ],
+     "share": 0.03
+    }
+   ]
   }
  ],
  "countries": [
@@ -692,121 +1198,329 @@
    "code": "IT",
    "name": "Italy",
    "region": "Southern Europe",
-   "continent": "Europe"
+   "continent": "Europe",
+   "lat": 41.9,
+   "lng": 12.5
   },
   {
    "code": "FR",
    "name": "France",
    "region": "Western Europe",
-   "continent": "Europe"
+   "continent": "Europe",
+   "lat": 48.4,
+   "lng": 2.2
   },
   {
    "code": "DE",
    "name": "Germany",
    "region": "Western Europe",
-   "continent": "Europe"
+   "continent": "Europe",
+   "lat": 51.2,
+   "lng": 10.4
   },
   {
    "code": "JP",
    "name": "Japan",
    "region": "East Asia",
-   "continent": "Asia"
+   "continent": "Asia",
+   "lat": 36.2,
+   "lng": 138.25
   },
   {
    "code": "CN",
    "name": "China",
    "region": "East Asia",
-   "continent": "Asia"
+   "continent": "Asia",
+   "lat": 35,
+   "lng": 104
   },
   {
    "code": "IN",
    "name": "India",
    "region": "South Asia",
-   "continent": "Asia"
+   "continent": "Asia",
+   "lat": 21.1,
+   "lng": 78.4
   },
   {
    "code": "ET",
    "name": "Ethiopia",
    "region": "East Africa",
-   "continent": "Africa"
+   "continent": "Africa",
+   "lat": 9,
+   "lng": 38.7
   },
   {
    "code": "MX",
    "name": "Mexico",
    "region": "North America",
-   "continent": "North America"
+   "continent": "North America",
+   "lat": 23.6,
+   "lng": -102.5
   },
   {
    "code": "BR",
    "name": "Brazil",
    "region": "South America",
-   "continent": "South America"
+   "continent": "South America",
+   "lat": -10.8,
+   "lng": -52.9
   },
   {
    "code": "US",
    "name": "United States",
    "region": "North America",
-   "continent": "North America"
+   "continent": "North America",
+   "lat": 39.8,
+   "lng": -98.6
   },
   {
    "code": "GB",
    "name": "United Kingdom",
    "region": "Northern Europe",
-   "continent": "Europe"
+   "continent": "Europe",
+   "lat": 54,
+   "lng": -2.5
   },
   {
    "code": "NL",
    "name": "Netherlands",
    "region": "Western Europe",
-   "continent": "Europe"
+   "continent": "Europe",
+   "lat": 52.2,
+   "lng": 5.3
   },
   {
    "code": "CH",
    "name": "Switzerland",
    "region": "Western Europe",
-   "continent": "Europe"
+   "continent": "Europe",
+   "lat": 46.8,
+   "lng": 8.2
   },
   {
    "code": "ES",
    "name": "Spain",
    "region": "Southern Europe",
-   "continent": "Europe"
+   "continent": "Europe",
+   "lat": 40.2,
+   "lng": -3.6
   },
   {
    "code": "TR",
    "name": "Turkey",
    "region": "Western Asia",
-   "continent": "Asia"
+   "continent": "Asia",
+   "lat": 39,
+   "lng": 35.2
   },
   {
    "code": "EG",
    "name": "Egypt",
    "region": "North Africa",
-   "continent": "Africa"
+   "continent": "Africa",
+   "lat": 26.8,
+   "lng": 30.8
   },
   {
    "code": "AU",
    "name": "Australia",
    "region": "Oceania",
-   "continent": "Oceania"
+   "continent": "Oceania",
+   "lat": -25,
+   "lng": 134
   },
   {
    "code": "CA",
    "name": "Canada",
    "region": "North America",
-   "continent": "North America"
+   "continent": "North America",
+   "lat": 56.1,
+   "lng": -106.3
   },
   {
    "code": "FI",
    "name": "Finland",
    "region": "Northern Europe",
-   "continent": "Europe"
+   "continent": "Europe",
+   "lat": 64,
+   "lng": 26
   },
   {
    "code": "KR",
    "name": "South Korea",
    "region": "East Asia",
-   "continent": "Asia"
+   "continent": "Asia",
+   "lat": 36.5,
+   "lng": 127.9
+  },
+  {
+   "code": "CZ",
+   "name": "Czechia",
+   "region": "Central Europe",
+   "continent": "Europe",
+   "lat": 49.8,
+   "lng": 15.5
+  },
+  {
+   "code": "PL",
+   "name": "Poland",
+   "region": "Eastern Europe",
+   "continent": "Europe",
+   "lat": 51.9,
+   "lng": 19.4
+  },
+  {
+   "code": "AT",
+   "name": "Austria",
+   "region": "Central Europe",
+   "continent": "Europe",
+   "lat": 47.6,
+   "lng": 14.1
+  },
+  {
+   "code": "PT",
+   "name": "Portugal",
+   "region": "Southern Europe",
+   "continent": "Europe",
+   "lat": 39.6,
+   "lng": -8
+  },
+  {
+   "code": "GR",
+   "name": "Greece",
+   "region": "Southern Europe",
+   "continent": "Europe",
+   "lat": 39,
+   "lng": 22
+  },
+  {
+   "code": "IE",
+   "name": "Ireland",
+   "region": "Northern Europe",
+   "continent": "Europe",
+   "lat": 53.2,
+   "lng": -8.2
+  },
+  {
+   "code": "SE",
+   "name": "Sweden",
+   "region": "Northern Europe",
+   "continent": "Europe",
+   "lat": 62,
+   "lng": 15
+  },
+  {
+   "code": "NO",
+   "name": "Norway",
+   "region": "Northern Europe",
+   "continent": "Europe",
+   "lat": 61,
+   "lng": 9
+  },
+  {
+   "code": "TH",
+   "name": "Thailand",
+   "region": "South-East Asia",
+   "continent": "Asia",
+   "lat": 15.9,
+   "lng": 101
+  },
+  {
+   "code": "VN",
+   "name": "Vietnam",
+   "region": "South-East Asia",
+   "continent": "Asia",
+   "lat": 14.1,
+   "lng": 108.3
+  },
+  {
+   "code": "ID",
+   "name": "Indonesia",
+   "region": "South-East Asia",
+   "continent": "Asia",
+   "lat": -2.2,
+   "lng": 118
+  },
+  {
+   "code": "NG",
+   "name": "Nigeria",
+   "region": "West Africa",
+   "continent": "Africa",
+   "lat": 9.1,
+   "lng": 8.7
+  },
+  {
+   "code": "KE",
+   "name": "Kenya",
+   "region": "East Africa",
+   "continent": "Africa",
+   "lat": 0.5,
+   "lng": 37.9
+  },
+  {
+   "code": "AR",
+   "name": "Argentina",
+   "region": "South America",
+   "continent": "South America",
+   "lat": -38.4,
+   "lng": -63.6
+  },
+  {
+   "code": "CL",
+   "name": "Chile",
+   "region": "South America",
+   "continent": "South America",
+   "lat": -31.8,
+   "lng": -70.7
+  },
+  {
+   "code": "PE",
+   "name": "Peru",
+   "region": "South America",
+   "continent": "South America",
+   "lat": -9.2,
+   "lng": -75
+  },
+  {
+   "code": "CO",
+   "name": "Colombia",
+   "region": "South America",
+   "continent": "South America",
+   "lat": 4.6,
+   "lng": -74.1
+  },
+  {
+   "code": "NZ",
+   "name": "New Zealand",
+   "region": "Oceania",
+   "continent": "Oceania",
+   "lat": -41.8,
+   "lng": 172.8
+  },
+  {
+   "code": "EC",
+   "name": "Ecuador",
+   "region": "South America",
+   "continent": "South America",
+   "lat": -1.4,
+   "lng": -78.4
+  },
+  {
+   "code": "PY",
+   "name": "Paraguay",
+   "region": "South America",
+   "continent": "South America",
+   "lat": -23.4,
+   "lng": -58.4
+  },
+  {
+   "code": "IQ",
+   "name": "Iraq",
+   "region": "Western Asia",
+   "continent": "Asia",
+   "lat": 33.2,
+   "lng": 43.7
   }
  ]
 }
