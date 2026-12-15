@@ -24,8 +24,11 @@ curl localhost:8081/api/health
 ```
 Gin + pgx server in `server/`: migrations + seed on boot, server-authoritative scored sessions, published daily sets (identical picker to the TS prototype), guest-token and email/password auth, profile/leaderboard endpoints, admin challenge CRUD + daily publish (`X-Admin-Token`, dev token `dev-admin-token`), multiplayer rooms over WebSocket. Frontend <-> API integration has landed: copy `.env.example` to `.env.local` (`VITE_API_URL=http://localhost:8081`) for server-scored play with guest token in localStorage; without it the frontend plays standalone with local scoring. See `docs/HANDOFF.md` for state and remaining work.
 
-## Production shape
-`docker compose up -d --build` also builds `web` (nginx serving the built frontend, proxying `/api` and `/ws` to the API) on :5174. Multiplayer rooms are single-instance in-memory; see `docs/HANDOFF.md`.
+## Production (live)
+- Web: https://meridian-web-infos-team.tdvorak.dev
+- API: https://meridian-infos-team.tdvorak.dev
+- Hosted on Runway (rw.tdvorak.dev): `meridian-web` (Vite preset, VITE_API_URL baked to the API origin) and `meridian` (Go preset from `server/`, managed Postgres storage linked). Redeploy: `runway deploy` from repo root (web) or `server/` (API). Local compose (`docker compose up`) still works for development on :5174/:8081.
+- Multiplayer rooms are single-instance in-memory; see `docs/HANDOFF.md`.
 
 Imagery attribution: Esri World Imagery, Esri Canvas (Esri, HERE, Garmin, © OpenStreetMap contributors), NASA GIBS VIIRS City Lights 2012, land outline from Natural Earth. CARTO basemaps were dropped: they now require an API key. Re-evaluate licensing before production launch.
 

@@ -35,3 +35,10 @@ Map changes: CARTO tiles now return "API KEY REQUIRED" placeholders, so the gues
 Backend fix: a new guest's concurrent first requests raced on guest creation (one 401, then silent unscored fallback). `resolveUser` now inserts with ON CONFLICT and re-selects; verified 18/18 concurrent first requests succeed.
 Infra: added `.dockerignore` (web build context was shipping host node_modules/.git, ~177 MB, and host glibc binaries over the Alpine install; now ~313 kB).
 Verified: tsc clean, 30/30 tests (adds `tests/estimate.test.ts`), build clean, every screen captured at 1440/1100/820/390 in both themes with zero horizontal overflow, full daily flow (play, results, next-game prompt, home shows done score), prod web image on :5174.
+
+## Production deployment (2026-12-15)
+- Repo: https://github.com/Dvorinka/meridian (public, master pushed).
+- Runway (rw.tdvorak.dev) projects: `meridian` API (preset go, root server/, port 8000) at https://meridian-infos-team.tdvorak.dev and `meridian-web` (preset vite) at https://meridian-web-infos-team.tdvorak.dev. Web build env VITE_API_URL=https://meridian-infos-team.tdvorak.dev (baked at build; change requires web redeploy).
+- Database: Runway managed storage `meridian` (postgres, storage-04ae8db8fc0a) linked to the API project; DATABASE_URL env on the project (user runway, db meridian). Storage password is AES-GCM-encrypted in runway DB config (no reveal endpoint); recovery = owner decrypts with instance ENCRYPTION_KEY on the VPS.
+- Gotchas hit: go.mod must be <=1.25 for the go-1.25 runner (deps pinned accordingly); serving containers join edge+workspace+linked-storage networks only, so DB must be Runway storage (custom containers on other networks are unreachable); docker address pools on tdub were exhausted (pruned unused networks).
+- Ops: redeploy API `cd server && runway-v110 deploy`; web redeploy from repo root same command after env change. Admin token: generated, stored in runway project env (never in repo).
