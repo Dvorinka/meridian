@@ -1,6 +1,6 @@
-# Handoff state (updated 2026-12-13, slices 1-4 done on branch meridian-loop-1)
+# Handoff state (updated 2026-12-15, ALL slices done on branch meridian-loop-1)
 
-Successor workspace prepared at `/home/tdvorak/.local/share/opencode/worktree/88d18b/meridian-loop-2` on branch `meridian-loop-2` @ `536ee35` (continuation thread #1 hit its context budget after slice 4; its `t3_thread_launch` tool was unavailable in-session, so the worktree was created directly). Next thread: open that worktree and repeat the loop protocol below, starting with remaining slice 1 (content depth).
+Loop complete: slices 1-6 implemented and verified (see below). Branch `meridian-loop-1` @ aa80641 (+ this docs commit) is the current head; the prepared `meridian-loop-2` worktree never got a thread and has no unique commits - safe to delete. Nothing remains in the build queue. Outstanding items are external decisions, not code: production imagery licensing terms, domain/deploy target (Ployz/Dokploy + Cloudflare), and upstream tile-provider contracting if commercial satellite terms are required.
 
 ## Done and verified
 - Frontend foundation (React 19/Vite/TS/Tailwind v4): all 4 modes playable locally, guest profile in localStorage, ORBIT views satellite/night/street. Tests 7/7, build clean.
@@ -15,9 +15,11 @@ Successor workspace prepared at `/home/tdvorak/.local/share/opencode/worktree/88
 
 - Slice 4 DONE (accounts UI): Profile button -> `src/games/Account.tsx` register/login forms (API mode); on auth the client calls the new `POST /api/auth/merge`, which folds the guest-token user's sessions + profile (xp sum, best max, streak max) into the cookie account (conflicting daily attempts keep the higher total) and deletes the guest. Also added `POST /api/auth/logout` and name/email on `GET /api/profile`. Header shows the account name when signed in. Verified: API merge flow (guest daily XP/best/streak carried over), headless-Chrome register -> signed-in view. Gotcha: open the dev server as `http://localhost:5173`, not `127.0.0.1` - different sites for cookies, so the Lax session cookie is blocked from 127.0.0.1.
 
-## Remaining (next slices, in order)
-1. Content depth: more challenges per mode (need >=20 orbit for variety), ORIGIN map-based country picking (currently select), majority real distributions accumulation job.
-2. Polish: OpenAPI spec from routes, rate limiting, imagery licensing review, SEO/analytics, prod deploy (Ployz/Dokploy + Cloudflare).
+- Slice 5 DONE (content depth): 22 Orbit locations (satellite/night/street mix), 14 Origin (incl. cacao, tea, ketchup, yoga, printing press, pineapple - each tagged domestication/invention/production), 14 Scale (sourced + dated; Death Valley 56.7C/1913 is a historical record, freshness invariant applies to Population/Economy), 12 Majority. Countries expanded to 41 with region/continent/centroid (lat/lng in CountryRef both TS and Go). ORIGIN now has a clickable world map: click picks nearest-centroid listed country, selector stays authoritative. Majority accumulation: server upserts `answer_distributions` on each matched submit; `GET /api/challenges/{id}/distribution` returns real-play counts (seeded shares remain the scoring baseline). Seed regenerated via `scripts/export-content.mjs`; new challenges inserted into existing DBs on boot by the seed upsert.
+- Slice 6 DONE (polish): `docs/openapi.yaml` covers all routes; per-IP token-bucket rate limit (300/min, burst 60, in-memory); `justfile` (test/smoke/compose tasks); `scripts/smoke.py` all-mode API smoke incl. leak checks and distribution; prod `web` service (Dockerfile.web + nginx.conf proxying /api and /ws) in compose on :5174; OG/theme-color/favicon meta in index.html.
+
+## Remaining
+None in the build queue. External only: imagery licensing for production, domain + deploy target.
 
 ## Rules for continuation threads
 - Commit each verified slice with trailer `Authored By: TDvorak <info@tdvorak.dev>`. Run `pnpm test && pnpm build`, `go test ./...` (in server/), and API smoke before committing.
