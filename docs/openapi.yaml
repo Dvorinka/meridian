@@ -1,0 +1,122 @@
+openapi: 3.1.0
+info:
+  title: Meridian API
+  version: 0.1.0
+  description: Server-authoritative API for the four daily guessing games. Guests authenticate with X-Guest-Token; accounts use the `session` cookie.
+servers:
+  - url: http://localhost:8081
+paths:
+  /api/health:
+    get:
+      summary: Health check
+      responses: { "200": { description: OK } }
+  /api/countries:
+    get:
+      summary: Country list with region/continent/centroid (Origin picking)
+      responses: { "200": { description: OK } }
+  /api/daily:
+    get:
+      parameters:
+        - { name: mode, in: query, required: true, schema: { type: string, enum: [orbit, origin, scale, majority] } }
+        - { name: date, in: query, schema: { type: string, format: date } }
+      summary: Published daily set (public payloads only)
+      responses: { "200": { description: OK }, "404": { description: No published set } }
+  /api/sessions:
+    post:
+      summary: Create a daily or practice session
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/CreateSession" } } }
+      responses: { "201": { description: Created } , "409": { description: Daily attempt already exists } }
+  /api/sessions/{id}/answers:
+    post:
+      summary: Submit next answer; server scores and returns reveal payload
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/Answer" } } }
+      responses: { "200": { description: Scored }, "409": { description: Duplicate or finished } }
+  /api/sessions/{id}/finish:
+    post:
+      summary: Finish session, update profile/leaderboard
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses: { "200": { description: OK } }
+  /api/profile:
+    get:
+      summary: Current player profile (auth required)
+      responses: { "200": { description: OK }, "401": { description: Unauthorized } }
+  /api/leaderboard:
+    get:
+      parameters:
+        - { name: mode, in: query, schema: { type: string } }
+        - { name: scope, in: query, schema: { type: string, enum: [daily, all] } }
+      summary: Daily by default, or all-time
+      responses: { "200": { description: OK } }
+  /api/challenges/{id}/distribution:
+    get:
+      summary: Accumulated real-play Majority answer counts
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses: { "200": { description: OK } }
+  /api/auth/register:
+    post:
+      summary: Register account, sets session cookie
+      responses: { "201": { description: Created }, "409": { description: Email taken } }
+  /api/auth/login:
+    post:
+      summary: Login, sets session cookie
+      responses: { "200": { description: OK }, "401": { description: Invalid credentials } }
+  /api/auth/logout:
+    post:
+      summary: Clear session cookie
+      responses: { "200": { description: OK } }
+  /api/auth/merge:
+    post:
+      summary: Fold guest-token profile/sessions into cookie account
+      responses: { "200": { description: OK } }
+  /api/rooms:
+    post:
+      summary: Create multiplayer room
+      responses: { "201": { description: Created } }
+  /api/rooms/{code}/join:
+    post:
+      summary: Join room by code
+      parameters: [{ name: code, in: path, required: true, schema: { type: string } }]
+      responses: { "200": { description: OK }, "404": { description: Not found } }
+  /ws/rooms/{code}:
+    get:
+      summary: Room WebSocket; query ?token=<guest token>. Messages: start, submit, reveal, next. Events: lobby, round, waiting, reveal, final.
+      responses: { "101": { description: Switching Protocols } }
+  /api/admin/challenges:
+    get:
+      summary: List challenges incl. answer keys (X-Admin-Token)
+      responses: { "200": { description: OK }, "401": { description: Unauthorized } }
+    post:
+      summary: Create/upsert challenge
+      responses: { "201": { description: Created } }
+  /api/admin/challenges/{id}:
+    patch:
+      summary: Patch status/payload/answer_key
+      responses: { "200": { description: OK } }
+  /api/admin/daily/publish:
+    post:
+      summary: Publish deterministic daily sets for a date (validates minimum pool sizes)
+      responses: { "200": { description: Published }, "422": { description: Pool too small } }
+components:
+  schemas:
+    CreateSession:
+      type: object
+      required: [game]
+      properties:
+        game: { type: string, enum: [orbit, origin, scale, majority] }
+        mode: { type: string, enum: [daily, practice], default: daily }
+        date: { type: string, format: date }
+    Answer:
+      type: object
+      description: One of pin {at:{lat,lng},hint}, country {code}, number {value}, text {value}
+      properties:
+        kind: { type: string }
+        at: { type: object }
+        code: { type: string }
+        value: { type: number }
+        text: { type: string }
+        hint: { type: boolean }

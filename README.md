@@ -5,16 +5,17 @@ One platform, four short daily games: **Orbit** (guess the location from satelli
 ## Run
 ```
 pnpm install
-pnpm dev      # http://localhost:5173
-pnpm test     # scoring + daily determinism tests
+cp .env.example .env.local   # enables server-scored play (optional)
+pnpm dev      # http://localhost:5173 - open via localhost, not 127.0.0.1 (cookies)
+just test     # frontend tests + Go tests
+just smoke    # end-to-end API smoke (needs docker compose up)
 pnpm build
 ```
 
-## Status - foundation slice (first assignment)
-- Shared engine in `src/engine/` (types, versioned scoring, deterministic daily seeding) - all four modes playable end-to-end.
-- ORBIT is the flagship validation of the architecture: MapLibre maps, three imagery views (satellite Esri, NASA GIBS VIIRS night lights, OSM streets), pin guessing, hint cap, distance reveal.
-- Guest profile (XP, streak, today's scores) persists in localStorage - explicitly guest-local until the Go/PostgreSQL backend (Phase 1) ships accounts.
-- Design docs: `docs/ARCHITECTURE.md`, `docs/SCORING.md`, `docs/schema.sql`, roadmap phases 1-6 from the spec.
+## Status
+- Complete platform: shared engine (`src/engine/`, versioned scoring, deterministic daily seeding), all four modes playable locally or server-scored, multiplayer rooms, accounts, admin UI. ORBIT uses MapLibre with satellite (Esri), night-lights (NASA GIBS VIIRS) and street (OSM) views, hint cap, distance reveal. Origin supports map-click or selector country picking.
+- Content v2: 22 Orbit locations, 14 Origin, 14 Scale (sourced + dated), 12 Majority rounds; 41 countries with centroids.
+- Design docs: `docs/ARCHITECTURE.md`, `docs/SCORING.md`, `docs/openapi.yaml`, `docs/schema.sql`, `docs/HANDOFF.md`.
 
 ## Backend (Go API)
 ```
@@ -23,7 +24,7 @@ curl localhost:8081/api/health
 ```
 Gin + pgx server in `server/`: migrations + seed on boot, server-authoritative scored sessions, published daily sets (identical picker to the TS prototype), guest-token and email/password auth, profile/leaderboard endpoints, admin challenge CRUD + daily publish (`X-Admin-Token`, dev token `dev-admin-token`), multiplayer rooms over WebSocket. Frontend <-> API integration has landed: copy `.env.example` to `.env.local` (`VITE_API_URL=http://localhost:8081`) for server-scored play with guest token in localStorage; without it the frontend plays standalone with local scoring. See `docs/HANDOFF.md` for state and remaining work.
 
-## Not yet built (roadmap, not mocked)
-Admin/accounts UIs, larger content sets. Cards on the homepage say so rather than presenting dead buttons. Continuation state lives in `docs/HANDOFF.md`. Multiplayer rooms (create/join by code, live WS rounds) are built - see "Play with friends" on the homepage when `VITE_API_URL` is set.
+## Production shape
+`docker compose up -d --build` also builds `web` (nginx serving the built frontend, proxying `/api` and `/ws` to the API) on :5174. Multiplayer rooms are single-instance in-memory; see `docs/HANDOFF.md`.
 
 Imagery attribution: Esri World Imagery, NASA GIBS VIIRS City Lights 2012, © OpenStreetMap contributors. Re-evaluate licensing before production launch.
