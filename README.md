@@ -13,7 +13,7 @@ pnpm build
 ```
 
 ## Status
-- Complete platform: shared engine (`src/engine/`, versioned scoring, deterministic daily seeding), all four modes playable locally or server-scored, multiplayer rooms, accounts, admin UI. ORBIT uses MapLibre with satellite (Esri), night-lights (NASA GIBS VIIRS) and street (OSM) views, hint cap, distance reveal. Origin supports map-click or selector country picking.
+- Complete platform: shared engine (`src/engine/`, versioned scoring, deterministic daily seeding), all four modes playable locally or server-scored, multiplayer rooms, accounts, admin UI. ORBIT uses MapLibre with satellite (Esri World Imagery), night-lights (NASA GIBS VIIRS) and street (Esri Canvas, unlabelled) clue views, a clue zoom-out limit, hint cap and an animated great-circle reveal. Origin supports map-click or selector country picking.
 - Content v2: 22 Orbit locations, 14 Origin, 14 Scale (sourced + dated), 12 Majority rounds; 41 countries with centroids.
 - Design docs: `docs/ARCHITECTURE.md`, `docs/SCORING.md`, `docs/openapi.yaml`, `docs/schema.sql`, `docs/HANDOFF.md`.
 
@@ -27,4 +27,7 @@ Gin + pgx server in `server/`: migrations + seed on boot, server-authoritative s
 ## Production shape
 `docker compose up -d --build` also builds `web` (nginx serving the built frontend, proxying `/api` and `/ws` to the API) on :5174. Multiplayer rooms are single-instance in-memory; see `docs/HANDOFF.md`.
 
-Imagery attribution: Esri World Imagery, NASA GIBS VIIRS City Lights 2012, © OpenStreetMap contributors. Re-evaluate licensing before production launch.
+Imagery attribution: Esri World Imagery, Esri Canvas (Esri, HERE, Garmin, © OpenStreetMap contributors), NASA GIBS VIIRS City Lights 2012, land outline from Natural Earth. CARTO basemaps were dropped: they now require an API key. Re-evaluate licensing before production launch.
+
+## Design
+Night-side Earth identity: navy night theme and a pale day theme, each game coloured by something visible from orbit (Orbit sodium city light, Origin chlorophyll, Scale glacier, Majority aurora). Type is Anybody (display, its width axis tracks scores) and Geologica (UI), self-hosted via fontsource. The home globe (`src/components/Globe.tsx`) draws the real day/night terminator, and the midnight meridian doubles as the daily reset countdown. Tokens live in `src/index.css`; shared UI in `src/components/ui.tsx`. `scripts/bake-land.mjs` regenerates `src/lib/land.ts` from Natural Earth.

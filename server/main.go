@@ -126,9 +126,14 @@ func resolveUser(c *gin.Context) (identity, error) {
 	var uid string
 	err := db.QueryRow(c, `select id from users where email=$1`, "guest:"+hashToken(tok)).Scan(&uid)
 	if err == pgx.ErrNoRows {
-		err = db.QueryRow(c, `insert into users(email,display_name,kind) values($1,$2,'guest') returning id`, "guest:"+hashToken(tok), "Guest-"+hashToken(tok)[:6]).Scan(&uid)
+		// A new player's first requests arrive together; both must resolve to the same guest, not race to a unique violation.
+		email := "guest:" + hashToken(tok)
+		_, err = db.Exec(c, `insert into users(email,display_name,kind) values($1,$2,'guest') on conflict (email) do nothing`, email, "Guest-"+hashToken(tok)[:6])
 		if err == nil {
-			_, err = db.Exec(c, `insert into user_profiles(user_id) values($1)`, uid)
+			err = db.QueryRow(c, `select id from users where email=$1`, email).Scan(&uid)
+		}
+		if err == nil {
+			_, err = db.Exec(c, `insert into user_profiles(user_id) values($1) on conflict (user_id) do nothing`, uid)
 		}
 	}
 	return identity{UserID: uid, Guest: true}, err

@@ -72,14 +72,14 @@ export default function Admin() {
   };
 
   if (!items) return (
-    <main className="mx-auto w-full max-w-xl px-4 pb-16 pt-10 sm:px-6" data-testid="admin-screen">
-      <h1 className="text-3xl font-semibold tracking-tight">Admin</h1>
+    <main className="mx-auto w-full max-w-xl px-4 pb-24 pt-12 sm:px-6" data-testid="admin-screen">
+      <h1 className="headline text-4xl">Admin</h1>
       <p className="mt-2 text-sm text-[var(--muted)]">Challenge list, editing and daily publishing. Requires the API&apos;s <code>ADMIN_TOKEN</code>.</p>
       <form className="mt-6 flex gap-2" onSubmit={(e) => { e.preventDefault(); void load(token); }}>
-        <input className="input" type="password" value={token} onChange={(e) => setToken(e.target.value)} placeholder="Admin token" data-testid="admin-token" aria-label="Admin token" autoComplete="off" />
-        <button className="btn-primary" disabled={!token} data-testid="admin-connect">Connect</button>
+        <input className="field" type="password" value={token} onChange={(e) => setToken(e.target.value)} placeholder="Admin token" data-testid="admin-token" aria-label="Admin token" autoComplete="off" />
+        <button className="btn btn-cta" disabled={!token} data-testid="admin-connect">Connect</button>
       </form>
-      {error && <p className="mt-4 text-sm text-red-600 dark:text-red-400" role="alert">{error}</p>}
+      {error && <p className="mt-4 text-sm text-[var(--bad)]" role="alert">{error}</p>}
     </main>
   );
 
@@ -87,24 +87,24 @@ export default function Admin() {
   return (
     <main className="mx-auto w-full max-w-6xl px-4 pb-16 pt-8 sm:px-6" data-testid="admin-screen">
       <div className="flex flex-wrap items-center gap-3">
-        <h1 className="text-3xl font-semibold tracking-tight">Admin</h1>
+        <h1 className="headline text-4xl">Admin</h1>
         <span className="text-sm text-[var(--muted)]">{items.length} challenges</span>
-        <button className="btn-ghost ml-auto" onClick={openNew} data-testid="admin-new">New challenge</button>
+        <button className="btn btn-quiet ml-auto" onClick={openNew} data-testid="admin-new">New challenge</button>
       </div>
-      {error && <p className="mt-4 text-sm text-red-600 dark:text-red-400" role="alert">{error}</p>}
-      {notice && <p className="mt-4 text-sm text-emerald-600 dark:text-emerald-400" role="status">{notice}</p>}
+      {error && <p className="mt-4 text-sm text-[var(--bad)]" role="alert">{error}</p>}
+      {notice && <p className="mt-4 text-sm text-[var(--good)]" role="status">{notice}</p>}
 
       <div className="mt-6 grid gap-4 lg:grid-cols-5">
-        <section className="card p-4 lg:col-span-2" aria-label="Challenges">
+        <section className="panel p-4 lg:col-span-2" aria-label="Challenges">
           {MODES.map((m) => (
             <div key={m} className="mb-4 last:mb-0">
-              <h2 className="text-xs font-bold tracking-[0.2em] text-[var(--muted)]">{m.toUpperCase()}</h2>
+              <h2 className="text-sm font-semibold text-[var(--muted)]">{m[0].toUpperCase() + m.slice(1)}</h2>
               <ul className="mt-2 space-y-1">
                 {items.filter((i) => i.game === m).map((ch) => (
                   <li key={ch.id}>
-                    <button className={`w-full rounded-lg px-3 py-2 text-left text-sm ${sel === ch.id ? "bg-[var(--panel)] font-semibold" : "hover:bg-[var(--panel)]"}`} onClick={() => open(ch)} data-testid={`admin-item-${ch.id}`}>
+                    <button className={`w-full rounded-lg px-3 py-2 text-left text-sm ${sel === ch.id ? "bg-[var(--bg-2)] font-semibold" : "hover:bg-[var(--bg-2)]"}`} onClick={() => open(ch)} data-testid={`admin-item-${ch.id}`}>
                       <span className="block truncate">{String(ch.payload.question ?? ch.payload.subject ?? ch.payload.prompt ?? ch.payload.name ?? ch.id)}</span>
-                      <span className="text-xs text-[var(--muted)]">{ch.id} · {ch.status ?? "published"}</span>
+                      <span className="text-xs text-[var(--muted)]">{ch.id}, {ch.status ?? "published"}</span>
                     </button>
                   </li>
                 ))}
@@ -114,45 +114,45 @@ export default function Admin() {
           ))}
         </section>
 
-        <section className="card p-5 lg:col-span-3" aria-label="Editor">
+        <section className="panel p-5 lg:col-span-3" aria-label="Editor">
           {sel === null && <p className="text-sm text-[var(--muted)]">Pick a challenge on the left, or create a new one.</p>}
           {sel !== null && (
             <form onSubmit={(e) => { e.preventDefault(); void save(); }} className="space-y-4">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="chip accent-orbit">{sel === "new" ? "NEW" : sel}</span>
+                <span className="tag">{sel === "new" ? "New challenge" : sel}</span>
                 {current && <span className="text-sm text-[var(--muted)]">game: {current.game}</span>}
               </div>
               {sel === "new" && (
                 <div className="grid gap-3 sm:grid-cols-2">
-                  <input className="input" value={newId} onChange={(e) => setNewId(e.target.value)} placeholder="id e.g. orbit-cairo" data-testid="admin-new-id" aria-label="New challenge id" />
-                  <select className="input" value={game} onChange={(e) => setGame(e.target.value as ModeId)} data-testid="admin-new-game" aria-label="Game">
+                  <input className="field" value={newId} onChange={(e) => setNewId(e.target.value)} placeholder="id e.g. orbit-cairo" data-testid="admin-new-id" aria-label="New challenge id" />
+                  <select className="field" value={game} onChange={(e) => setGame(e.target.value as ModeId)} data-testid="admin-new-game" aria-label="Game">
                     {MODES.map((m) => <option key={m} value={m}>{m}</option>)}
                   </select>
                 </div>
               )}
               {sel !== "new" && (
                 <label className="block text-sm">Status
-                  <select className="input mt-1" value={status} onChange={(e) => setStatus(e.target.value)} data-testid="admin-status" aria-label="Status">
+                  <select className="field mt-1" value={status} onChange={(e) => setStatus(e.target.value)} data-testid="admin-status" aria-label="Status">
                     {STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
                   </select>
                 </label>
               )}
               <label className="block text-sm">Payload (public - shown to players)
-                <textarea className="input mt-1 min-h-36 w-full font-mono text-xs" value={payload} onChange={(e) => setPayload(e.target.value)} data-testid="admin-payload" aria-label="Payload JSON" spellCheck={false} />
+                <textarea className="field mt-1 min-h-36 w-full py-3 font-mono text-xs" value={payload} onChange={(e) => setPayload(e.target.value)} data-testid="admin-payload" aria-label="Payload JSON" spellCheck={false} />
               </label>
               <label className="block text-sm">Answer key (secret - revealed after scoring)
-                <textarea className="input mt-1 min-h-28 w-full font-mono text-xs" value={answerKey} onChange={(e) => setAnswerKey(e.target.value)} data-testid="admin-answer-key" aria-label="Answer key JSON" spellCheck={false} />
+                <textarea className="field mt-1 min-h-28 w-full py-3 font-mono text-xs" value={answerKey} onChange={(e) => setAnswerKey(e.target.value)} data-testid="admin-answer-key" aria-label="Answer key JSON" spellCheck={false} />
               </label>
-              <button className="btn-primary" data-testid="admin-save">Save challenge</button>
+              <button className="btn btn-cta" data-testid="admin-save">Save challenge</button>
             </form>
           )}
 
           <div className="mt-8 border-t border-[var(--line)] pt-5">
-            <h2 className="font-semibold">Publish daily sets</h2>
+            <h2 className="headline text-xl">Publish daily sets</h2>
             <p className="mt-1 text-sm text-[var(--muted)]">Regenerates each mode&apos;s set for the date from published challenges (same picker as extended auto-publish on the server).</p>
             <form className="mt-3 flex flex-wrap gap-2" onSubmit={(e) => { e.preventDefault(); void publish(); }}>
-              <input className="input" type="date" value={date} onChange={(e) => setDate(e.target.value)} data-testid="admin-publish-date" aria-label="Date to publish" />
-              <button className="btn-ghost" data-testid="admin-publish">Publish daily</button>
+              <input className="field" type="date" value={date} onChange={(e) => setDate(e.target.value)} data-testid="admin-publish-date" aria-label="Date to publish" />
+              <button className="btn btn-quiet" data-testid="admin-publish">Publish daily</button>
             </form>
           </div>
         </section>

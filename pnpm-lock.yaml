@@ -8,6 +8,12 @@ importers:
 
   .:
     dependencies:
+      '@fontsource-variable/anybody':
+        specifier: 5.3.1
+        version: 5.3.1
+      '@fontsource-variable/geologica':
+        specifier: 5.3.1
+        version: 5.3.1
       maplibre-gl:
         specifier: ^4.7.1
         version: 4.7.1
@@ -442,6 +448,12 @@ packages:
     engines: {node: '>=18'}
     cpu: [x64]
     os: [win32]
+
+  '@fontsource-variable/anybody@5.3.1':
+    resolution: {integrity: sha512-xS8yhGWXhaO8YURvQYuAni0oiss0MwoPn2ipppUNvQt+di0MoByCKxP2nBvFwPc78iQcYnNL8TT0XmJHaCdc5w==}
+
+  '@fontsource-variable/geologica@5.3.1':
+    resolution: {integrity: sha512-16xcSz1tvqaWPJxHO82IIwtkFXUv29MUO9do73GRaTJm6zsPQyLP43usBLgi07BziJYxmRm4i+Fh7PUp52mWMA==}
 
   '@jridgewell/gen-mapping@0.3.13':
     resolution: {integrity: sha512-2kkt/7niJ6MgEPxF0bYdQ6etZaA+fQvDcLKckhy1yIQOzaoKjBBjSj63/aLVjYE3qhRt5dvM+uUyfCg6UKCBbA==}
@@ -1568,6 +1580,10 @@ snapshots:
 
   '@esbuild/win32-x64@0.28.2':
     optional: true
+
+  '@fontsource-variable/anybody@5.3.1': {}
+
+  '@fontsource-variable/geologica@5.3.1': {}
 
   '@jridgewell/gen-mapping@0.3.13':
     dependencies:
